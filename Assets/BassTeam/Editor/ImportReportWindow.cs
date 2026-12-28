@@ -34,7 +34,7 @@ namespace BassTeam.Editor
 
         private static MessageType TypeOf(PersonReport person)
         {
-            if (!person.HasSent)
+            if (!person.HasSent && !person.EditedByHand)
             {
                 return MessageType.None;
             }

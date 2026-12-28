@@ -4,6 +4,7 @@ namespace BassTeam
 {
     /// <summary>Keeps the 640x360 root at the largest whole-number scale, centered on whole pixels.</summary>
     [ExecuteAlways]
+    [DefaultExecutionOrder(-200)]
     [RequireComponent(typeof(Canvas))]
     public sealed class PixelRoot : MonoBehaviour
     {
@@ -17,6 +18,15 @@ namespace BassTeam
         public static int ScaleFor(int screenWidth, int screenHeight)
         {
             return Mathf.Max(1, Mathf.Min(screenWidth / Width, screenHeight / Height));
+        }
+
+        private void Awake()
+        {
+            if (Application.isPlaying)
+            {
+                // Runs before every other script, so they all see positions on whole pixels.
+                PixelLayout.SnapChildren(root);
+            }
         }
 
         private void OnEnable()

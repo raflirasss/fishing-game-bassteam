@@ -10,20 +10,20 @@ namespace BassTeam.Editor
 {
     /// <summary>
     /// Copies files from Submissions/ into the project and fills one PersonData per colleague.
-    /// Whatever has not been sent stays a DUMMY placeholder. Safe to run again at any time.
+    /// Whatever has not been sent stays a DUMMY placeholder, and people marked as edited by hand stay untouched.
+    /// Safe to run again at any time.
     /// </summary>
     public sealed class SubmissionImporter
     {
         private const string SubmissionFolder = "Submissions";
-        private const string PlaceholderFolder = "tools/dummy_submissions";
         private const string ItemFolder = "Assets/BassTeam/Art/Items";
         private const string PhotoFolder = "Assets/BassTeam/Art/Photos";
         private const string VoiceFolder = "Assets/BassTeam/Audio/Voice";
         private const string PeopleFolder = "Assets/BassTeam/Data/People";
-        private const string RosterPath = "Assets/BassTeam/Data/Roster.asset";
         private const string FontPath = "Assets/BassTeam/Fonts/Jersey10-px16.asset";
         private const string PeopleFile = "people.csv";
-        private const string DummyMark = "DUMMY";
+        private const string NewItemName = "DUMMY Item";
+        private const string NewLetter = "DUMMY letter";
 
         private static string[] PhotoTypes => new[] { ".jpg", ".jpeg", ".png" };
 
@@ -49,14 +49,17 @@ namespace BassTeam.Editor
 
         private ImportReport Run()
         {
-            Dictionary<string, string> placeholderNames = ReadItemNames(PlaceholderFolder);
+            Dictionary<string, string> placeholderNames = ReadItemNames(DummyCheck.PlaceholderFolder);
+            PersonData[] people = LoadPeople(placeholderNames.Keys)
+                .Where(person => !string.IsNullOrWhiteSpace(person.personName)).ToArray();
             Dictionary<string, string> itemNames = ReadItemNames(source);
             if (!File.Exists(Path.Combine(source, PeopleFile)))
             {
                 report.Problems.Add(PeopleFile + " was not found in " + source + ", so there are no item names.");
             }
 
-            foreach (string unknown in itemNames.Keys.Where(name => !placeholderNames.ContainsKey(name)))
+            var known = new HashSet<string>(people.Select(p => p.personName), StringComparer.OrdinalIgnoreCase);
+            foreach (string unknown in itemNames.Keys.Where(name => !known.Contains(name)))
             {
                 report.Problems.Add(PeopleFile + " has an unknown name: " + unknown);
             }
@@ -67,15 +70,17 @@ namespace BassTeam.Editor
                     + "files are skipped. Install it with \"winget install Gyan.FFmpeg\" and import again.");
             }
 
-            List<Submission> submissions = placeholderNames.Select(entry => new Submission
+            List<Submission> submissions = people.Select(person => new Submission
             {
-                Name = entry.Key,
-                PlaceholderItemName = entry.Value,
-                ItemName = itemNames.TryGetValue(entry.Key, out string itemName) ? itemName : string.Empty,
-                Report = new PersonReport(entry.Key),
+                Person = person,
+                Name = person.personName,
+                PlaceholderItemName = placeholderNames.TryGetValue(person.personName, out string placeholder)
+                    ? placeholder : NewItemName,
+                ItemName = itemNames.TryGetValue(person.personName, out string itemName) ? itemName : string.Empty,
+                Report = new PersonReport(person.personName) { EditedByHand = person.editedByHand },
             }).ToList();
 
-            foreach (string folder in new[] { ItemFolder, PhotoFolder, VoiceFolder, PeopleFolder })
+            foreach (string folder in new[] { ItemFolder, PhotoFolder, VoiceFolder })
             {
                 Directory.CreateDirectory(folder);
             }
@@ -86,17 +91,60 @@ namespace BassTeam.Editor
             }
 
             AssetDatabase.Refresh();
-            var people = new List<PersonData>();
             foreach (Submission submission in submissions)
             {
-                people.Add(FillPerson(submission));
+                FillPerson(submission);
                 report.People.Add(submission.Report);
             }
 
-            UpdateRoster(people.ToArray());
             AssetDatabase.SaveAssets();
             ReportUnusedFiles();
             return report;
+        }
+
+        /// <summary>
+        /// The Roster decides who is in the game and in which order. Only people who were deleted by accident,
+        /// which leaves an empty entry behind, are created again.
+        /// </summary>
+        private static PersonData[] LoadPeople(IEnumerable<string> defaultNames)
+        {
+            var roster = AssetDatabase.LoadAssetAtPath<Roster>(SetupCheck.RosterPath);
+            PersonData[] people = roster.people.Length > 0
+                ? roster.people.ToArray()
+                : new PersonData[defaultNames.Count()];
+            var missing = new Queue<string>(defaultNames.Where(
+                name => people.All(person => person == null || person.personName != name)));
+            for (int i = 0; i < people.Length; i++)
+            {
+                if (people[i] == null && missing.Count > 0)
+                {
+                    people[i] = LoadOrCreatePerson(missing.Dequeue());
+                }
+            }
+
+            people = people.Where(person => person != null).ToArray();
+            if (!roster.people.SequenceEqual(people))
+            {
+                roster.people = people;
+                EditorUtility.SetDirty(roster);
+            }
+
+            return people;
+        }
+
+        private static PersonData LoadOrCreatePerson(string name)
+        {
+            string path = PeopleFolder + "/" + name + ".asset";
+            var person = AssetDatabase.LoadAssetAtPath<PersonData>(path);
+            if (person == null)
+            {
+                Directory.CreateDirectory(PeopleFolder);
+                person = ScriptableObject.CreateInstance<PersonData>();
+                person.personName = name;
+                AssetDatabase.CreateAsset(person, path);
+            }
+
+            return person;
         }
 
         private void CopyFiles(Submission submission)
@@ -108,25 +156,27 @@ namespace BassTeam.Editor
             submission.Report.HasSent = submission.ItemName.Length > 0 || item != null || letter != null
                 || photo != null || voice != null;
 
+            if (submission.Report.EditedByHand)
+            {
+                return;
+            }
+
             // Photo and voice note are optional, so a real letter never gets a DUMMY photo next to it.
             if (!submission.Report.HasSent)
             {
-                photo = Find(PlaceholderFolder, submission.Name + "_photo", PhotoTypes);
-                voice = Find(PlaceholderFolder, submission.Name + "_voice", VoiceTypes);
+                photo = Find(DummyCheck.PlaceholderFolder, submission.Name + "_photo", PhotoTypes);
+                voice = Find(DummyCheck.PlaceholderFolder, submission.Name + "_voice", VoiceTypes);
             }
 
-            submission.HasOwnItem = CopyItem(submission, item);
+            CopyItem(submission, item);
             submission.Letter = ReadLetter(submission, letter);
             CopyPhoto(submission, photo);
             CopyVoice(submission, voice);
         }
 
-        /// <returns>True when the project holds a real picture instead of the placeholder.</returns>
-        private static bool CopyItem(Submission submission, string file)
+        private static void CopyItem(Submission submission, string file)
         {
             string target = ItemFolder + "/" + submission.Name + "_item.png";
-            byte[] placeholder = File.ReadAllBytes(
-                Path.Combine(PlaceholderFolder, submission.Name + "_item.png"));
             if (file != null)
             {
                 byte[] picture = File.ReadAllBytes(file);
@@ -135,19 +185,18 @@ namespace BassTeam.Editor
                 {
                     submission.Report.CheckItemSize(size);
                     WriteIfChanged(target, picture);
-                    return !picture.SequenceEqual(placeholder);
+                    return;
                 }
 
                 submission.Report.Warnings.Add(Path.GetFileName(file) + " is not a readable PNG");
             }
 
             // Final art may also be placed in the project by hand, so never put a placeholder over it.
-            if (!File.Exists(target))
+            string placeholder = Path.Combine(DummyCheck.PlaceholderFolder, submission.Name + "_item.png");
+            if (!File.Exists(target) && File.Exists(placeholder))
             {
-                File.WriteAllBytes(target, placeholder);
+                File.Copy(placeholder, target);
             }
-
-            return !File.ReadAllBytes(target).SequenceEqual(placeholder);
         }
 
         /// <returns>The submitted letter, or an empty text.</returns>
@@ -223,36 +272,34 @@ namespace BassTeam.Editor
             return true;
         }
 
-        private static PersonData FillPerson(Submission submission)
+        private static void FillPerson(Submission submission)
         {
-            string path = PeopleFolder + "/" + submission.Name + ".asset";
-            var person = AssetDatabase.LoadAssetAtPath<PersonData>(path);
-            if (person == null)
+            PersonData person = submission.Person;
+            PersonReport personReport = submission.Report;
+            if (personReport.EditedByHand)
             {
-                person = ScriptableObject.CreateInstance<PersonData>();
-                AssetDatabase.CreateAsset(person, path);
+                AddIfMissing(personReport, !DummyCheck.IsDummy(person), "real content, there is still DUMMY data");
+                SetWaveform(person);
+                EditorUtility.SetDirty(person);
+                return;
             }
 
-            PersonReport personReport = submission.Report;
             string itemName = KeepDrawable(submission.ItemName, "item name", personReport);
             bool hasName = itemName.Length > 0;
             bool hasLetter = submission.Letter.Length > 0;
-            AddIfMissing(personReport, hasName, "item name");
-            AddIfMissing(personReport, submission.HasOwnItem, "item picture");
-            AddIfMissing(personReport, hasLetter, "letter");
-
-            person.personName = submission.Name;
             person.itemName = hasName ? itemName : submission.PlaceholderItemName;
             person.itemSprite = AssetDatabase.LoadAssetAtPath<Sprite>(
                 ItemFolder + "/" + submission.Name + "_item.png");
             person.letter = hasLetter
                 ? submission.Letter
-                : SubmissionText.Read(Path.Combine(PlaceholderFolder, submission.Name + "_letter.txt"));
+                : ReadPlaceholderLetter(submission.Name);
             person.photo = Load<Texture2D>(submission.PhotoPath);
             person.voice = Load<AudioClip>(submission.VoicePath);
-            person.waveform = person.voice != null ? WaveformBuilder.Build(person.voice) : new float[0];
-            person.isDummy = !personReport.IsComplete || person.letter.Contains(DummyMark)
-                || person.itemName.Contains(DummyMark);
+            SetWaveform(person);
+
+            AddIfMissing(personReport, hasName, "item name");
+            AddIfMissing(personReport, DummyCheck.HasOwnPicture(person), "item picture");
+            AddIfMissing(personReport, hasLetter, "letter");
             if (person.voice != null)
             {
                 personReport.CheckVoice(person.voice.length);
@@ -264,7 +311,17 @@ namespace BassTeam.Editor
             }
 
             EditorUtility.SetDirty(person);
-            return person;
+        }
+
+        private static void SetWaveform(PersonData person)
+        {
+            person.waveform = person.voice != null ? WaveformBuilder.Build(person.voice) : new float[0];
+        }
+
+        private static string ReadPlaceholderLetter(string name)
+        {
+            string path = Path.Combine(DummyCheck.PlaceholderFolder, name + "_letter.txt");
+            return File.Exists(path) ? SubmissionText.Read(path) : NewLetter;
         }
 
         private static void AddIfMissing(PersonReport personReport, bool present, string part)
@@ -286,16 +343,6 @@ namespace BassTeam.Editor
             }
 
             return kept;
-        }
-
-        private static void UpdateRoster(PersonData[] people)
-        {
-            var roster = AssetDatabase.LoadAssetAtPath<Roster>(RosterPath);
-            if (!roster.people.SequenceEqual(people))
-            {
-                roster.people = people;
-                EditorUtility.SetDirty(roster);
-            }
         }
 
         /// <summary>Typing mistakes in file names and unknown formats would otherwise go unnoticed.</summary>
@@ -389,13 +436,13 @@ namespace BassTeam.Editor
 
         private sealed class Submission
         {
+            public PersonData Person;
             public string Name;
             public string ItemName;
             public string PlaceholderItemName;
             public string Letter;
             public string PhotoPath;
             public string VoicePath;
-            public bool HasOwnItem;
             public PersonReport Report;
         }
     }

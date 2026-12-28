@@ -6,13 +6,6 @@ namespace BassTeam
     /// <summary>Splashes, stars and small movements around the fishing loop. All on the pixel grid.</summary>
     public sealed class FishingEffects : MonoBehaviour
     {
-        private const float Frame = 1f / 12f;
-
-        /// <summary>Height above the resting place, one step per frame.</summary>
-        private static readonly int[] AlertPop = { -4, 6, 3, 0 };
-        private static readonly int[] ItemBounce = { 0, 7, 11, 12, 11, 7, 0, 4, 5, 4, 0 };
-        private static readonly int[] TugDepth = { 0, 3, 5, 3 };
-
         [SerializeField] private Flipbook splash;
         [SerializeField] private Flipbook smallSplash;
         [SerializeField] private Flipbook bigSplash;
@@ -21,12 +14,27 @@ namespace BassTeam
         [SerializeField] private Flipbook shine;
         [SerializeField] private Confetti confetti;
         [SerializeField] private RectTransform alert;
-        [SerializeField] private Vector2 alertHome = new Vector2(440f, 194f);
+
+        [Header("Small movements, one number per step, in pixels")]
+        [SerializeField] private float stepsPerSecond = 12f;
+        [Tooltip("Height of the exclamation mark above its place in the scene.")]
+        [SerializeField] private int[] alertPop = { -4, 6, 3, 0 };
+        [Tooltip("Height of the item above Bass when it arrives.")]
+        [SerializeField] private int[] itemBounce = { 0, 7, 11, 12, 11, 7, 0, 4, 5, 4, 0 };
+        [Tooltip("How deep the bobber is pulled under, repeated.")]
+        [SerializeField] private int[] tugDepth = { 0, 3, 5, 3 };
+
+        private Vector2 alertHome;
+
+        private void Awake()
+        {
+            alertHome = PixelLayout.TopLeft(alert);
+        }
 
         /// <summary>How far the bobber is pulled under right now while something is on the hook.</summary>
-        public static float Tug(float elapsed)
+        public float Tug(float elapsed)
         {
-            return TugDepth[Mathf.FloorToInt(elapsed / Frame) % TugDepth.Length];
+            return tugDepth[Mathf.FloorToInt(elapsed * stepsPerSecond) % tugDepth.Length];
         }
 
         public void Land()
@@ -44,7 +52,7 @@ namespace BassTeam
         public void ShowAlert()
         {
             alert.gameObject.SetActive(true);
-            StartCoroutine(Move(alert, alertHome, AlertPop));
+            StartCoroutine(Move(alert, alertHome, alertPop));
         }
 
         public void HideAlert()
@@ -75,7 +83,7 @@ namespace BassTeam
                 confetti.Play();
             }
 
-            yield return Move(item, home, ItemBounce);
+            yield return Move(item, home, itemBounce);
         }
 
         public void HideShine()
@@ -88,19 +96,19 @@ namespace BassTeam
             confetti.Play();
         }
 
-        private static IEnumerator Move(RectTransform target, Vector2 home, int[] heights)
+        private IEnumerator Move(RectTransform target, Vector2 home, int[] heights)
         {
             foreach (int height in heights)
             {
                 PixelLayout.Place(target, home.x, home.y - height);
-                yield return new WaitForSeconds(Frame);
+                yield return new WaitForSeconds(1f / stepsPerSecond);
             }
         }
 
         private static void CenterOn(RectTransform effect, RectTransform item)
         {
-            Vector2 offset = (item.sizeDelta - effect.sizeDelta) * 0.5f;
-            PixelLayout.Place(effect, item.anchoredPosition.x + offset.x, -item.anchoredPosition.y + offset.y);
+            Vector2 corner = PixelLayout.Center(item) - effect.rect.size * 0.5f;
+            PixelLayout.Place(effect, corner.x, corner.y);
         }
     }
 }

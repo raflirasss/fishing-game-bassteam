@@ -31,3 +31,7 @@ MonoBehaviour:
   missShakeTime: 0.35
   escapeMessageTime: 1.4
   catchButtonDelay: 0.4
+  bobSeconds: 0.5
+  castHeight: 46
+  itemFlyHeight: 70
+  lineSag: 14

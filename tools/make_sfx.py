@@ -1,14 +1,15 @@
 """Synthesizes the 8-bit sound effects as 44.1 kHz mono WAV files.
 
-Final sounds can simply overwrite the files, the names stay the same.
+Final sounds can simply overwrite the files, the names stay the same. Replaced files are kept.
 Usage: python tools/make_sfx.py
 """
+import io
 import math
 import random
 import wave
 from array import array
 
-from pixel import ROOT
+from pixel import ROOT, write
 
 TARGET = ROOT / "Assets" / "BassTeam" / "Audio" / "Sfx"
 RATE = 44100
@@ -184,18 +185,19 @@ def loudness(samples):
 
 def main():
     print("Sound effects")
-    TARGET.mkdir(parents=True, exist_ok=True)
     for name, (build, level) in SOUNDS.items():
         samples = build()
         gain = 10 ** (level / 20) / loudness(samples)
         gain = min(gain, 0.89 / max(abs(s) for s in samples))
         data = array("h", (round(s * gain * 32767) for s in samples))
-        with wave.open(str(TARGET / f"{name}.wav"), "wb") as out:
+        file = io.BytesIO()
+        with wave.open(file, "wb") as out:
             out.setnchannels(1)
             out.setsampwidth(2)
             out.setframerate(RATE)
             out.writeframes(data.tobytes())
-        print(f"   {name}.wav {len(samples) / RATE:.2f} s, peak {max(map(abs, data)) / 32767:.2f}, "
+        write(TARGET / f"{name}.wav", file.getvalue(),
+              f"{len(samples) / RATE:.2f} s, peak {max(map(abs, data)) / 32767:.2f}, "
               f"level {20 * math.log10(loudness(samples) * gain):.1f} dB, first/last {data[0]}/{data[-1]}")
 
 

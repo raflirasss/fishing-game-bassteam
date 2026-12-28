@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 636708c65f19dc9449e5b718f3022075, type: 3}
   m_Name: Saff
   m_EditorClassIdentifier: BassTeam::BassTeam.PersonData
+  editedByHand: 0
   personName: Saff
   itemName: DUMMY Umbrella
   itemSprite: {fileID: 21300000, guid: 37c0d96114f2a5549b28a95a49564740, type: 3}
@@ -92,4 +93,3 @@ MonoBehaviour:
   - 0.4316649
   - 0.92808753
   - 0.30430904
-  isDummy: 1

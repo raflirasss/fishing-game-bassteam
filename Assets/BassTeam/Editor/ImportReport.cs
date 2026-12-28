@@ -34,6 +34,7 @@ namespace BassTeam.Editor
         public readonly List<string> Warnings = new List<string>();
         public readonly List<string> Extras = new List<string>();
         public bool HasSent;
+        public bool EditedByHand;
 
         public PersonReport(string name)
         {
@@ -72,7 +73,12 @@ namespace BassTeam.Editor
         public override string ToString()
         {
             string text = Name + ": ";
-            if (!HasSent)
+            if (EditedByHand)
+            {
+                text += "edited by hand, left alone";
+                text += IsComplete ? string.Empty : ", missing " + string.Join(", ", Missing);
+            }
+            else if (!HasSent)
             {
                 text += "nothing sent yet, DUMMY stays";
             }

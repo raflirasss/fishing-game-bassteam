@@ -2,9 +2,11 @@
 
 Usage: python tools/make_icon.py
 """
+import io
+
 from PIL import Image
 
-from pixel import ART, OUTLINE, ROOT, canvas, put, save
+from pixel import ART, OUTLINE, ROOT, canvas, put, save, write
 
 FRAME = 100        # Size of one Bass frame.
 GRID = 64          # The head sits on a 64x64 grid, so 128 and up stay perfectly sharp.
@@ -51,10 +53,9 @@ def main():
     for size in UNITY_SIZES:
         save(scaled(icon, size), "Icon", f"icon_{size}.png")
     images = [scaled(icon, size) for size in ICO_SIZES]
-    target = ROOT / "installer" / "BassTeam.ico"
-    target.parent.mkdir(exist_ok=True)
-    images[0].save(target, sizes=[(s, s) for s in ICO_SIZES], append_images=images[1:])
-    print("  ", target.relative_to(ROOT).as_posix())
+    file = io.BytesIO()
+    images[0].save(file, "ICO", sizes=[(s, s) for s in ICO_SIZES], append_images=images[1:])
+    write(ROOT / "installer" / "BassTeam.ico", file.getvalue())
 
 
 if __name__ == "__main__":

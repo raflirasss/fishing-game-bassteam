@@ -8,9 +8,6 @@ namespace BassTeam
     /// <summary>Volumes, fullscreen, starting over and quitting.</summary>
     public sealed class SettingsPanel : MonoBehaviour
     {
-        private const int WindowWidth = 1280;
-        private const int WindowHeight = 720;
-
         [SerializeField] private SaveSystem save;
         [SerializeField] private GameAudio sounds;
         [SerializeField] private PixelSlider musicSlider;
@@ -24,6 +21,12 @@ namespace BassTeam
         [SerializeField] private GameObject confirmation;
         [SerializeField] private Button confirmButton;
         [SerializeField] private Button cancelButton;
+
+        [Header("Fullscreen button")]
+        [SerializeField] private string fullscreenOnText = "Fullscreen: On";
+        [SerializeField] private string fullscreenOffText = "Fullscreen: Off";
+        [Tooltip("Size of the window after leaving fullscreen. Multiples of 640x360 fill it completely.")]
+        [SerializeField] private Vector2Int windowSize = new Vector2Int(1280, 720);
 
         public event Action CloseRequested;
         public event Action ResetConfirmed;
@@ -52,7 +55,7 @@ namespace BassTeam
         private void Update()
         {
             // The switch happens a frame later, and Alt+Enter changes it too.
-            string text = Screen.fullScreen ? "Fullscreen: On" : "Fullscreen: Off";
+            string text = Screen.fullScreen ? fullscreenOnText : fullscreenOffText;
             if (fullscreenLabel.text != text)
             {
                 fullscreenLabel.text = text;
@@ -90,11 +93,11 @@ namespace BassTeam
             }
         }
 
-        private static void ToggleFullscreen()
+        private void ToggleFullscreen()
         {
             if (Screen.fullScreen)
             {
-                Screen.SetResolution(WindowWidth, WindowHeight, FullScreenMode.Windowed);
+                Screen.SetResolution(windowSize.x, windowSize.y, FullScreenMode.Windowed);
             }
             else
             {

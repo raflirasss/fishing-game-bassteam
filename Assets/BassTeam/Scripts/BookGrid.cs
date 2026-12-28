@@ -2,35 +2,34 @@ using UnityEngine;
 
 namespace BassTeam
 {
-    /// <summary>Slot order of the book: nine on the left page, six on the right, three per row.</summary>
+    /// <summary>Finds the next slot for the arrow keys from where the slots are, so they can be moved freely.</summary>
     public static class BookGrid
     {
-        private const int Columns = 3;
-        private const int LeftCount = 9;
-        private const int LeftRows = LeftCount / Columns;
+        /// <summary>A slot in the same row or column wins over a closer one that is further aside.</summary>
+        private const float SidewaysCost = 3f;
 
-        /// <summary>Returns the slot reached with an arrow key, or the same slot at the edge of the book.</summary>
+        /// <summary>Returns the slot reached with an arrow key, or the same slot when there is none.</summary>
+        /// <param name="centers">Center of every slot, y grows downwards.</param>
         /// <param name="right">1 for right, -1 for left.</param>
         /// <param name="down">1 for down, -1 for up.</param>
-        public static int Move(int index, int right, int down, int count)
+        public static int Move(Vector2[] centers, int index, int right, int down)
         {
-            bool onLeft = index < LeftCount;
-            int onPage = onLeft ? index : index - LeftCount;
-            int row = onPage / Columns;
-            int column = onPage % Columns + (onLeft ? 0 : Columns);
-
-            column = Mathf.Clamp(column + right, 0, Columns * 2 - 1);
-            bool toLeft = column < Columns;
-            int rows = toLeft ? LeftRows : Mathf.CeilToInt((count - LeftCount) / (float)Columns);
-            if (rows <= 0)
+            int best = index;
+            float bestCost = float.MaxValue;
+            for (int i = 0; i < centers.Length; i++)
             {
-                return index;
+                Vector2 way = centers[i] - centers[index];
+                float ahead = right != 0 ? way.x * right : way.y * down;
+                float aside = Mathf.Abs(right != 0 ? way.y : way.x);
+                float cost = ahead + aside * SidewaysCost;
+                if (ahead > 0f && aside <= ahead && cost < bestCost)
+                {
+                    best = i;
+                    bestCost = cost;
+                }
             }
 
-            // The right page is shorter, so crossing over from the bottom row lands one row up.
-            row = Mathf.Clamp(row + down, 0, rows - 1);
-            int target = toLeft ? row * Columns + column : LeftCount + row * Columns + column - Columns;
-            return target < count ? target : index;
+            return best;
         }
     }
 }

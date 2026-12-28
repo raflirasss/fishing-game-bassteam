@@ -8,9 +8,6 @@ namespace BassTeam
     /// <summary>Opens and closes the book, letters and settings, and pauses casting while one is open.</summary>
     public sealed class GameMenus : MonoBehaviour
     {
-        private const float ReadingLevel = 0.5f;
-        private const float ListeningLevel = 0.1f;
-
         [SerializeField] private FishingGame game;
         [SerializeField] private SaveSystem save;
         [SerializeField] private GameAudio sounds;
@@ -22,6 +19,14 @@ namespace BassTeam
         [SerializeField] private Button settingsButton;
         [Tooltip("Hidden while a letter is open, because that page should be calm.")]
         [SerializeField] private GameObject[] effects;
+
+        [Header("Volume of music and water")]
+        [Tooltip("While a letter is open.")]
+        [Range(0f, 1f)]
+        [SerializeField] private float readingLevel = 0.5f;
+        [Tooltip("While a voice note is playing.")]
+        [Range(0f, 1f)]
+        [SerializeField] private float listeningLevel = 0.1f;
 
         private bool returnToBook;
 
@@ -61,7 +66,7 @@ namespace BassTeam
             book.AcceptsKeys = !settings.IsOpen;
             bookButton.interactable = !PanelOpen && game.IsResting;
             settingsButton.interactable = PanelOpen || game.IsResting || game.State == FishingState.Caught;
-            sounds.BackgroundLevel = letter.IsVoicePlaying ? ListeningLevel : letter.IsOpen ? ReadingLevel : 1f;
+            sounds.BackgroundLevel = letter.IsVoicePlaying ? listeningLevel : letter.IsOpen ? readingLevel : 1f;
             foreach (GameObject effect in effects)
             {
                 effect.SetActive(!letter.IsOpen);

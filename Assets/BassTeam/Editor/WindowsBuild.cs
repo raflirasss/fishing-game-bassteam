@@ -12,15 +12,13 @@ namespace BassTeam.Editor
     {
         public const string OutputPath = "Build/Windows/BassTeam.exe";
 
-        private const string ScenePath = "Assets/BassTeam/Scenes/Main.unity";
-        private const string RosterPath = "Assets/BassTeam/Data/Roster.asset";
         private const string IconPath = "Assets/BassTeam/Art/Icon/icon_{0}.png";
 
         /// <summary>Everyone who still has placeholder content.</summary>
         public static string[] FindDummies()
         {
-            return AssetDatabase.LoadAssetAtPath<Roster>(RosterPath).people
-                .Where(person => person.isDummy).Select(person => person.personName).ToArray();
+            return AssetDatabase.LoadAssetAtPath<Roster>(SetupCheck.RosterPath).people
+                .Where(DummyCheck.IsDummy).Select(person => person.personName).ToArray();
         }
 
         public static BuildSummary Build()
@@ -28,7 +26,7 @@ namespace BassTeam.Editor
             ApplySettings();
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { ScenePath },
+                scenes = new[] { SetupCheck.ScenePath },
                 locationPathName = OutputPath,
                 target = BuildTarget.StandaloneWindows64,
                 targetGroup = BuildTargetGroup.Standalone,

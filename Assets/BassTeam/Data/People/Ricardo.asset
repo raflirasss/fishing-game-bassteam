@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 636708c65f19dc9449e5b718f3022075, type: 3}
   m_Name: Ricardo
   m_EditorClassIdentifier: BassTeam::BassTeam.PersonData
+  editedByHand: 0
   personName: Ricardo
   itemName: DUMMY Football
   itemSprite: {fileID: 21300000, guid: 837db39622950ef4c885caa786c8da79, type: 3}
@@ -110,4 +111,3 @@ MonoBehaviour:
   - 0
   - 0.6824691
   - 0.021317879
-  isDummy: 1

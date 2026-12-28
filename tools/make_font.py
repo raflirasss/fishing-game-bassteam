@@ -2,12 +2,12 @@
 
 Usage: python tools/make_font.py
 """
-from pathlib import Path
-import shutil
+import io
 
 from fontTools.ttLib import TTFont
 
-ROOT = Path(__file__).resolve().parent.parent
+from pixel import ROOT, write
+
 SOURCE = ROOT / "RawAssets" / "fonts"
 TARGET = ROOT / "Assets" / "BassTeam" / "Fonts"
 
@@ -16,8 +16,7 @@ PIXEL = UNITS_PER_EM // 16
 
 
 def main():
-    TARGET.mkdir(parents=True, exist_ok=True)
-    font = TTFont(SOURCE / "Jersey10-Regular.ttf")
+    font = TTFont(SOURCE / "Jersey10-Regular.ttf", recalcTimestamp=False)
     print("source unitsPerEm:", font["head"].unitsPerEm)
     font["head"].unitsPerEm = UNITS_PER_EM
 
@@ -33,9 +32,10 @@ def main():
     print("glyphs:", len(font.getGlyphOrder()), "off grid:", off_grid)
     print("ascent/descent/gap in px:", hhea.ascent / PIXEL, hhea.descent / PIXEL, hhea.lineGap / PIXEL)
 
-    font.save(TARGET / "Jersey10-px16.ttf")
-    shutil.copyfile(SOURCE / "OFL.txt", TARGET / "OFL.txt")
-    print("wrote", TARGET / "Jersey10-px16.ttf")
+    file = io.BytesIO()
+    font.save(file)
+    write(TARGET / "Jersey10-px16.ttf", file.getvalue())
+    write(TARGET / "OFL.txt", (SOURCE / "OFL.txt").read_bytes())
 
 
 if __name__ == "__main__":

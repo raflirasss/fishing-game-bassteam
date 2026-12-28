@@ -1,4 +1,7 @@
-"""Small helpers shared by the art scripts."""
+"""Small helpers shared by all the scripts here."""
+import hashlib
+import io
+import json
 import math
 from pathlib import Path
 
@@ -7,6 +10,9 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "RawAssets"
 ART = ROOT / "Assets" / "BassTeam" / "Art"
+
+# Remembers what the scripts wrote, so files that people replaced can be told apart.
+WRITTEN = ROOT / "tools" / "generated.json"
 
 OUTLINE = "#110703"
 RED = "#9f4641"
@@ -102,7 +108,32 @@ def segment_distance(px, py, a, b):
 
 
 def save(img, *parts):
-    path = ART.joinpath(*parts)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    img.save(path)
-    print("  ", path.relative_to(ART).as_posix(), img.size)
+    data = io.BytesIO()
+    img.save(data, "PNG")
+    write(ART.joinpath(*parts), data.getvalue(), img.size)
+
+
+def write(path, data, info=""):
+    """Writes a generated file, but never over a file that somebody replaced by hand.
+
+    To get the generated version back, delete the file and run the script again.
+    """
+    name = path.relative_to(ROOT).as_posix()
+    written = json.loads(WRITTEN.read_text(encoding="utf-8")) if WRITTEN.exists() else {}
+    old = path.read_bytes() if path.exists() else None
+    if old is not None and old != data and digest(old) != written.get(name):
+        print("   KEPT", name, "(replaced by hand)")
+        return False
+
+    if old != data:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    if written.get(name) != digest(data):
+        written[name] = digest(data)
+        WRITTEN.write_text(json.dumps(written, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    print("  ", name, info)
+    return True
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()

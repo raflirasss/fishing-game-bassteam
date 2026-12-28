@@ -43,5 +43,15 @@ namespace BassTeam
         public float escapeMessageTime = 1.4f;
         [Tooltip("The catch buttons stay inactive this long, so a stray click does nothing.")]
         public float catchButtonDelay = 0.4f;
+        [Tooltip("The bobber moves up or down once in this time.")]
+        [Min(0.05f)] public float bobSeconds = 0.5f;
+
+        [Header("Movement, in pixels")]
+        [Tooltip("How high the bobber flies when it is cast.")]
+        public float castHeight = 46f;
+        [Tooltip("How high the item jumps on its way from the water to Bass.")]
+        public float itemFlyHeight = 70f;
+        [Tooltip("How far the fishing line hangs down in the middle.")]
+        public float lineSag = 14f;
     }
 }

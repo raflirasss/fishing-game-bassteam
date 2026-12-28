@@ -1,6 +1,7 @@
-"""Rebuilds every generated placeholder. This overwrites files in Assets/BassTeam/Art and Audio/Sfx.
+"""Rebuilds every generated placeholder in Assets/BassTeam/Art, Audio/Sfx and Fonts.
 
-Once final art is in place, run only the script for the group you still need.
+Safe to run at any time: files that were replaced by hand are kept.
+To get a placeholder back, delete the file and run this again.
 Usage: python tools/make_all.py
 """
 import make_bass

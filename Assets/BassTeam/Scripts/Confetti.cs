@@ -7,13 +7,16 @@ namespace BassTeam
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class Confetti : MaskableGraphic
     {
-        private const int PieceCount = 260;
         private const float StepSeconds = 1f / 12f;
-        private const float RainSeconds = 5f;
 
         [SerializeField] private Color[] colors;
+        [SerializeField] private int pieceCount = 260;
+        [Tooltip("New pieces keep falling for this long.")]
+        [SerializeField] private float rainSeconds = 5f;
+        [Tooltip("Slowest and fastest piece, in pixels per step. There are 12 steps per second.")]
+        [SerializeField] private Vector2Int fallSpeed = new Vector2Int(8, 14);
 
-        private readonly Piece[] pieces = new Piece[PieceCount];
+        private Piece[] pieces = new Piece[0];
         private float rainLeft;
         private float untilStep;
         private bool falling;
@@ -28,7 +31,7 @@ namespace BassTeam
 
         public void Play()
         {
-            rainLeft = RainSeconds;
+            rainLeft = rainSeconds;
             if (falling)
             {
                 return; // Already raining, so just keep going.
@@ -36,7 +39,8 @@ namespace BassTeam
 
             untilStep = 0f;
             falling = true;
-            for (int i = 0; i < PieceCount; i++)
+            pieces = new Piece[pieceCount];
+            for (int i = 0; i < pieces.Length; i++)
             {
                 pieces[i] = NewPiece(-Random.Range(0, PixelRoot.Height * 2 / 3));
             }
@@ -64,7 +68,7 @@ namespace BassTeam
         private void Step()
         {
             falling = false;
-            for (int i = 0; i < PieceCount; i++)
+            for (int i = 0; i < pieces.Length; i++)
             {
                 Piece piece = pieces[i];
                 piece.Age++;
@@ -85,7 +89,7 @@ namespace BassTeam
             return new Piece
             {
                 Position = new Vector2Int(Random.Range(0, PixelRoot.Width), y),
-                Speed = Random.Range(8, 15),
+                Speed = Random.Range(fallSpeed.x, fallSpeed.y + 1),
                 Age = Random.Range(0, 8),
                 Tint = colors[Random.Range(0, colors.Length)],
             };

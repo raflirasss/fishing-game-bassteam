@@ -7,21 +7,16 @@ namespace BassTeam
 {
     /// <summary>
     /// One letter on paper. Text runs beside the photo first and uses the full width below it.
-    /// Photo and voice note are optional.
+    /// Photo and voice note are optional. Page width, photo size and margins follow the scene.
     /// </summary>
     public sealed class LetterPanel : MonoBehaviour
     {
-        private const int PageWidth = 368;
-        private const int HeightWithVoice = 264;
-        private const int HeightWithoutVoice = 308;
-        private const int PhotoMax = 116;
-        private const int PhotoTop = 2;
-        private const int PhotoGap = 12;
+        /// <summary>The pixel font is only sharp in these sizes. Line heights belong to the font.</summary>
         private const int BigText = 32;
         private const int SmallText = 16;
         private const int BigLine = 40;
         private const int SmallLine = 20;
-        private const int TitleGap = 4;
+        private const int PhotoBorder = 1;
 
         [SerializeField] private RectTransform viewport;
         [SerializeField] private RectTransform content;
@@ -34,6 +29,18 @@ namespace BassTeam
         [SerializeField] private VoiceNote voiceNote;
         [SerializeField] private Button backButton;
 
+        [Header("Space in pixels")]
+        [Tooltip("Between text and photo.")]
+        [SerializeField] private int photoGap = 12;
+        [Tooltip("Between title and letter.")]
+        [SerializeField] private int titleGap = 4;
+
+        private int pageWidth;
+        private int heightWithVoice;
+        private int heightWithoutVoice;
+        private int photoMax;
+        private int photoTop;
+
         public event Action CloseRequested;
 
         public bool IsOpen => gameObject.activeSelf;
@@ -42,6 +49,14 @@ namespace BassTeam
         private void Awake()
         {
             backButton.onClick.AddListener(() => CloseRequested?.Invoke());
+            pageWidth = Mathf.RoundToInt(content.rect.width);
+            heightWithVoice = Mathf.RoundToInt(viewport.rect.height);
+
+            // Without a voice note the text goes down to the same margin as at the top.
+            float paperHeight = ((RectTransform)viewport.parent).rect.height;
+            heightWithoutVoice = Mathf.RoundToInt(paperHeight - PixelLayout.TopLeft(viewport).y * 2f);
+            photoMax = Mathf.RoundToInt(Mathf.Min(photo.rectTransform.rect.width, photo.rectTransform.rect.height));
+            photoTop = Mathf.RoundToInt(PixelLayout.TopLeft(photoFrame).y) + PhotoBorder;
         }
 
         public void Show(PersonData person)
@@ -58,13 +73,13 @@ namespace BassTeam
             }
 
             Vector2Int photoSize = ShowPhoto(person.photo);
-            float photoBottom = photoSize.y > 0 ? PhotoTop + photoSize.y : 0f;
-            int column = photoSize.x > 0 ? PageWidth - photoSize.x - PhotoGap : PageWidth;
-            float textTop = ShowTitle(person.FullItemName, column) + TitleGap;
+            float photoBottom = photoSize.y > 0 ? photoTop + photoSize.y : 0f;
+            int column = photoSize.x > 0 ? pageWidth - photoSize.x - photoGap : pageWidth;
+            float textTop = ShowTitle(person.FullItemName, column) + titleGap;
             float textBottom = ShowText(person.letter, column, textTop, photoBottom);
 
-            PixelLayout.Resize(viewport, viewport.sizeDelta.x, hasVoice ? HeightWithVoice : HeightWithoutVoice);
-            PixelLayout.Resize(content, PageWidth, Mathf.Max(textBottom, photoBottom + PhotoTop));
+            PixelLayout.Resize(viewport, viewport.rect.width, hasVoice ? heightWithVoice : heightWithoutVoice);
+            PixelLayout.Resize(content, pageWidth, Mathf.Max(textBottom, photoBottom + photoTop));
             scroll.Rebuild();
         }
 
@@ -90,11 +105,12 @@ namespace BassTeam
                 return Vector2Int.zero;
             }
 
-            Vector2Int size = FitPhoto(picture.width, picture.height, PhotoMax);
+            Vector2Int size = FitPhoto(picture.width, picture.height, photoMax);
             photo.texture = picture;
+            PixelLayout.Resize(photoFrame, size.x + PhotoBorder * 2, size.y + PhotoBorder * 2);
+            PixelLayout.Place(photoFrame, pageWidth - size.x - PhotoBorder, photoTop - PhotoBorder);
             PixelLayout.Resize(photo.rectTransform, size.x, size.y);
-            PixelLayout.Resize(photoFrame, size.x + 2, size.y + 2);
-            PixelLayout.Place(photoFrame, PageWidth - size.x - 1, PhotoTop - 1);
+            PixelLayout.Place(photo.rectTransform, PhotoBorder, PhotoBorder);
             return size;
         }
 

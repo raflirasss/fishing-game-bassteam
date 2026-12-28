@@ -9,10 +9,12 @@ namespace BassTeam
     /// <summary>The book with every item. Works with the mouse, or with arrow keys and Enter.</summary>
     public sealed class BookPanel : MonoBehaviour
     {
+        [Tooltip("Same order as the people in the Roster.")]
         [SerializeField] private BookSlot[] slots;
         [SerializeField] private TMP_Text counter;
         [SerializeField] private TMP_Text selectedName;
         [SerializeField] private Button backButton;
+        [SerializeField] private string notCaughtText = "Not caught yet";
 
         private PersonData[] people;
         private Func<int, bool> isCaught;
@@ -49,7 +51,7 @@ namespace BassTeam
             int down = Pressed(keyboard.downArrowKey) - Pressed(keyboard.upArrowKey);
             if (right != 0 || down != 0)
             {
-                Select(BookGrid.Move(selected, right, down, people.Length));
+                Select(BookGrid.Move(SlotCenters(), selected, right, down));
             }
 
             if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)
@@ -67,9 +69,13 @@ namespace BassTeam
             int found = 0;
             for (int i = 0; i < slots.Length; i++)
             {
-                bool here = isCaught(i);
-                found += here ? 1 : 0;
-                slots[i].Show(people[i], here);
+                bool used = i < people.Length;
+                slots[i].gameObject.SetActive(used);
+                if (used)
+                {
+                    found += isCaught(i) ? 1 : 0;
+                    slots[i].Show(people[i], isCaught(i));
+                }
             }
 
             counter.text = found + "/" + people.Length;
@@ -89,7 +95,7 @@ namespace BassTeam
                 slots[i].SetSelected(i == index);
             }
 
-            selectedName.text = isCaught(index) ? people[index].FullItemName : "Not caught yet";
+            selectedName.text = isCaught(index) ? people[index].FullItemName : notCaughtText;
         }
 
         private void Choose(int index)
@@ -99,6 +105,17 @@ namespace BassTeam
             {
                 ItemChosen?.Invoke(people[index]);
             }
+        }
+
+        private Vector2[] SlotCenters()
+        {
+            var centers = new Vector2[Mathf.Min(slots.Length, people.Length)];
+            for (int i = 0; i < centers.Length; i++)
+            {
+                centers[i] = PixelLayout.CenterIn(transform, (RectTransform)slots[i].transform);
+            }
+
+            return centers;
         }
 
         private static int Pressed(UnityEngine.InputSystem.Controls.KeyControl key)

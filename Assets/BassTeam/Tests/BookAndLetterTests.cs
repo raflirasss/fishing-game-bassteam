@@ -7,7 +7,14 @@ namespace BassTeam.Tests
 {
     public sealed class BookAndLetterTests
     {
-        private const int People = 15;
+        private static Vector2[] Slots => new[]
+        {
+            new Vector2(84, 64), new Vector2(172, 64), new Vector2(260, 64),
+            new Vector2(84, 158), new Vector2(172, 158), new Vector2(260, 158),
+            new Vector2(84, 252), new Vector2(172, 252), new Vector2(260, 252),
+            new Vector2(378, 64), new Vector2(466, 64), new Vector2(554, 64),
+            new Vector2(378, 158), new Vector2(466, 158), new Vector2(554, 158),
+        };
 
         [TestCase(0, 1, 0, 1, TestName = "Right on the left page")]
         [TestCase(2, 1, 0, 9, TestName = "Right crosses to the right page")]
@@ -21,7 +28,7 @@ namespace BassTeam.Tests
         [TestCase(13, 0, -1, 10, TestName = "Up on the right page")]
         public void ArrowKeysFollowTheBookLayout(int from, int right, int down, int expected)
         {
-            Assert.AreEqual(expected, BookGrid.Move(from, right, down, People));
+            Assert.AreEqual(expected, BookGrid.Move(Slots, from, right, down));
         }
 
         [Test]
@@ -34,7 +41,7 @@ namespace BassTeam.Tests
                 int slot = open.Dequeue();
                 foreach ((int right, int down) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
                 {
-                    int next = BookGrid.Move(slot, right, down, People);
+                    int next = BookGrid.Move(Slots, slot, right, down);
                     if (reached.Add(next))
                     {
                         open.Enqueue(next);
@@ -42,7 +49,7 @@ namespace BassTeam.Tests
                 }
             }
 
-            Assert.AreEqual(People, reached.Count);
+            Assert.AreEqual(Slots.Length, reached.Count);
         }
 
         [TestCase(800, 600, 116, 87)]

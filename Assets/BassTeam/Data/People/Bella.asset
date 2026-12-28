@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 636708c65f19dc9449e5b718f3022075, type: 3}
   m_Name: Bella
   m_EditorClassIdentifier: BassTeam::BassTeam.PersonData
+  editedByHand: 0
   personName: Bella
   itemName: DUMMY Notebook
   itemSprite: {fileID: 21300000, guid: b7e962db9dafd6b4fbdd37deb3a16af5, type: 3}
@@ -83,4 +84,3 @@ MonoBehaviour:
   - 0.15583676
   - 0
   - 0
-  isDummy: 1

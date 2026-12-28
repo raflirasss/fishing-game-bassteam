@@ -14,10 +14,6 @@ namespace BassTeam
     /// <summary>Runs the fishing loop from cast to catch.</summary>
     public sealed class FishingGame : MonoBehaviour
     {
-        private const float CastHeight = 46f;
-        private const float FlyHeight = 70f;
-        private const float BobSeconds = 0.5f;
-
         [Header("Data")]
         [SerializeField] private GameTuning tuning;
         [SerializeField] private Roster roster;
@@ -30,22 +26,21 @@ namespace BassTeam
         [SerializeField] private Texture2D holdFront;
         [SerializeField] private Texture2D idleFront;
 
-        [Header("Tackle, positions in game pixels")]
+        [Header("Tackle. Move bobber and rod tip in the scene to change where the line goes")]
         [SerializeField] private GameObject rod;
         [SerializeField] private FishingLine line;
         [SerializeField] private RectTransform bobber;
-        [SerializeField] private Vector2 rodTip = new Vector2(382f, 185f);
-        [SerializeField] private Vector2 bobberTarget = new Vector2(448f, 232f);
+        [Tooltip("Empty object at the end of the rod.")]
+        [SerializeField] private RectTransform rodTip;
 
-        [Header("Item")]
+        [Header("Item. Its place in the scene is where Bass holds it up")]
         [SerializeField] private Image item;
-        [SerializeField] private Vector2 itemAboveHead = new Vector2(283f, 138f);
 
         [Header("Effects")]
         [SerializeField] private FishingEffects effects;
         [SerializeField] private GameAudio sounds;
 
-        [Header("UI")]
+        [Header("UI. The texts are typed into the labels in the scene")]
         [SerializeField] private TimingBarView barView;
         [SerializeField] private TextPanel prompt;
         [SerializeField] private TextPanel hint;
@@ -58,6 +53,9 @@ namespace BassTeam
         private bool keepFishing;
         private PersonData caughtPerson;
         private PressResult result;
+        private Vector2 lineStart;
+        private Vector2 bobberHome;
+        private Vector2 itemHome;
 
         public FishingState State { get; private set; }
         public TimingBar Bar { get; private set; }
@@ -82,6 +80,9 @@ namespace BassTeam
             IEnumerable<int> caught = Enumerable.Range(0, roster.people.Length)
                 .Where(i => save.Data.caught.Contains(roster.people[i].personName));
             queue = new ItemQueue(roster.people.Length, caught, new System.Random());
+            lineStart = PixelLayout.CenterIn(line.transform.parent, rodTip);
+            bobberHome = PixelLayout.Center(bobber);
+            itemHome = PixelLayout.TopLeft(item.rectTransform);
             catchPanel.KeepFishing += () => keepFishing = true;
             catchPanel.ReadLetter += () => ReadLetter?.Invoke(caughtPerson);
         }
@@ -133,7 +134,7 @@ namespace BassTeam
         {
             ClearStage();
             State = FishingState.Idle;
-            prompt.Show("PRESS SPACE TO\nCAST REEL");
+            prompt.Show();
             yield return null;
             while (InputBlocked || !SpacePressed)
             {
@@ -151,11 +152,11 @@ namespace BassTeam
             ShowTackle(true);
             for (float elapsed = 0f; elapsed < tuning.castTime; elapsed += Time.deltaTime)
             {
-                MoveBobber(Arc(rodTip, bobberTarget, CastHeight, elapsed / tuning.castTime));
+                MoveBobber(Arc(lineStart, bobberHome, tuning.castHeight, elapsed / tuning.castTime));
                 yield return null;
             }
 
-            MoveBobber(bobberTarget);
+            MoveBobber(bobberHome);
             effects.Land();
             sounds.Play(Sound.Splash);
         }
@@ -182,7 +183,7 @@ namespace BassTeam
             sounds.Play(Sound.BarAppear);
             if (queue.CaughtCount == 0)
             {
-                hint.Show("Press SPACE when the marker is in the green!");
+                hint.Show();
             }
 
             while (true)
@@ -230,7 +231,7 @@ namespace BassTeam
             sounds.Play(Sound.Reel);
             for (float elapsed = 0f; elapsed < tuning.alertTime; elapsed += Time.deltaTime)
             {
-                MoveBobber(bobberTarget + new Vector2(0f, FishingEffects.Tug(elapsed)));
+                MoveBobber(bobberHome + new Vector2(0f, effects.Tug(elapsed)));
                 yield return null;
             }
 
@@ -243,19 +244,19 @@ namespace BassTeam
 
             item.sprite = caughtPerson.itemSprite;
             item.gameObject.SetActive(true);
-            Vector2 start = bobberTarget - item.rectTransform.sizeDelta * 0.5f;
+            Vector2 start = bobberHome - item.rectTransform.rect.size * 0.5f;
             for (float elapsed = 0f; elapsed < tuning.itemFlyTime; elapsed += Time.deltaTime)
             {
-                Vector2 position = Arc(start, itemAboveHead, FlyHeight, elapsed / tuning.itemFlyTime);
+                Vector2 position = Arc(start, itemHome, tuning.itemFlyHeight, elapsed / tuning.itemFlyTime);
                 PixelLayout.Place(item.rectTransform, position.x, position.y);
                 effects.Follow(item.rectTransform);
                 yield return null;
             }
 
-            PixelLayout.Place(item.rectTransform, itemAboveHead.x, itemAboveHead.y);
+            PixelLayout.Place(item.rectTransform, itemHome.x, itemHome.y);
             effects.Follow(item.rectTransform);
             sounds.Play(Sound.Catch);
-            yield return effects.Arrive(item.rectTransform, itemAboveHead, queue.IsComplete);
+            yield return effects.Arrive(item.rectTransform, itemHome, queue.IsComplete);
             State = FishingState.Caught;
             keepFishing = false;
             catchPanel.Show(caughtPerson.FullItemName, tuning.catchButtonDelay);
@@ -275,7 +276,7 @@ namespace BassTeam
             effects.Escape();
             sounds.Play(Sound.Lost);
             bass.SetSheet(idleBack);
-            message.Show("It got away!");
+            message.Show();
             yield return new WaitForSeconds(tuning.escapeMessageTime);
         }
 
@@ -288,16 +289,16 @@ namespace BassTeam
 
         private void Bob()
         {
-            bool down = Mathf.Repeat(Time.time, BobSeconds * 2f) >= BobSeconds;
-            MoveBobber(bobberTarget + new Vector2(0f, down ? 1f : 0f));
+            bool down = Mathf.Repeat(Time.time, tuning.bobSeconds * 2f) >= tuning.bobSeconds;
+            MoveBobber(bobberHome + new Vector2(0f, down ? 1f : 0f));
         }
 
         /// <param name="center">Center of the bobber.</param>
         private void MoveBobber(Vector2 center)
         {
-            Vector2 size = bobber.sizeDelta;
+            Vector2 size = bobber.rect.size;
             PixelLayout.Place(bobber, center.x - size.x * 0.5f, center.y - size.y * 0.5f);
-            line.SetPoints(rodTip, center - new Vector2(0f, size.y * 0.5f), 14f);
+            line.SetPoints(lineStart, center - new Vector2(0f, size.y * 0.5f), tuning.lineSag);
         }
 
         /// <summary>Point on a thrown curve. Y grows downwards, so height lifts the middle up.</summary>

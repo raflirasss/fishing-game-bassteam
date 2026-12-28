@@ -9,21 +9,22 @@ namespace BassTeam
     /// </summary>
     public sealed class PixelScroll : MonoBehaviour, IScrollHandler, IPointerDownHandler, IDragHandler
     {
-        private const float PixelsPerWheelStep = 40f;
         private const float DeltaPerWheelStep = 6f; // Default of InputSystemUIInputModule.
-        private const int SmallestHandle = 24;
 
         [SerializeField] private RectTransform viewport;
         [SerializeField] private RectTransform content;
         [SerializeField] private RectTransform track;
         [SerializeField] private RectTransform handle;
+        [Tooltip("How far one click of the mouse wheel scrolls. A line of text is 20 pixels high.")]
+        [SerializeField] private float pixelsPerWheelStep = 40f;
+        [SerializeField] private int smallestHandle = 24;
 
         private float offset;
         private float grabOffset;
         private bool dragging;
 
-        private float Hidden => Mathf.Max(0f, content.sizeDelta.y - viewport.sizeDelta.y);
-        private float HandleTravel => track.sizeDelta.y - handle.sizeDelta.y;
+        private float Hidden => Mathf.Max(0f, content.rect.height - viewport.rect.height);
+        private float HandleTravel => track.rect.height - handle.rect.height;
 
         /// <summary>Call after changing the size of the content or the viewport.</summary>
         public void Rebuild()
@@ -32,9 +33,9 @@ namespace BassTeam
             track.gameObject.SetActive(needed);
             if (needed)
             {
-                PixelLayout.Resize(track, track.sizeDelta.x, viewport.sizeDelta.y);
-                float share = viewport.sizeDelta.y / content.sizeDelta.y;
-                PixelLayout.Resize(handle, handle.sizeDelta.x, Mathf.Max(SmallestHandle, track.sizeDelta.y * share));
+                PixelLayout.Resize(track, track.rect.width, viewport.rect.height);
+                float share = viewport.rect.height / content.rect.height;
+                PixelLayout.Resize(handle, handle.rect.width, Mathf.Max(smallestHandle, track.rect.height * share));
             }
 
             dragging = false;
@@ -44,7 +45,7 @@ namespace BassTeam
         public void OnScroll(PointerEventData eventData)
         {
             // Proportional, because touchpads send many small steps.
-            MoveTo(offset - eventData.scrollDelta.y / DeltaPerWheelStep * PixelsPerWheelStep);
+            MoveTo(offset - eventData.scrollDelta.y / DeltaPerWheelStep * pixelsPerWheelStep);
         }
 
         public void OnPointerDown(PointerEventData eventData)
@@ -56,10 +57,10 @@ namespace BassTeam
                 return;
             }
 
-            float handleTop = -handle.anchoredPosition.y;
+            float handleTop = PixelLayout.TopLeft(handle).y;
             float pointer = PointerOnTrack(eventData);
-            bool onHandle = pointer >= handleTop && pointer <= handleTop + handle.sizeDelta.y;
-            grabOffset = onHandle ? pointer - handleTop : handle.sizeDelta.y * 0.5f;
+            bool onHandle = pointer >= handleTop && pointer <= handleTop + handle.rect.height;
+            grabOffset = onHandle ? pointer - handleTop : handle.rect.height * 0.5f;
             OnDrag(eventData);
         }
 
@@ -74,13 +75,13 @@ namespace BassTeam
         private float PointerOnTrack(PointerEventData eventData)
         {
             RectTransformUtility.ScreenPointToLocalPointInRectangle(track, eventData.position, null, out Vector2 point);
-            return -point.y;
+            return track.rect.yMax - point.y;
         }
 
         private void MoveTo(float target)
         {
             offset = Mathf.Clamp(target, 0f, Hidden);
-            PixelLayout.Place(content, content.anchoredPosition.x, -offset);
+            PixelLayout.Place(content, PixelLayout.TopLeft(content).x, -offset);
             if (Hidden > 0f)
             {
                 PixelLayout.Place(handle, 0f, offset / Hidden * HandleTravel);

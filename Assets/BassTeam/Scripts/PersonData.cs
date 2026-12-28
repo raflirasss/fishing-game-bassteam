@@ -9,6 +9,12 @@ namespace BassTeam
         /// <summary>Width and height of the item picture in pixels.</summary>
         public const int ItemSize = 64;
 
+        [Header("Filled by the menu Bass Team > Import Submissions")]
+        [Tooltip("Tick this after changing something here by hand. The import then leaves this person alone.")]
+        public bool editedByHand;
+
+        [Header("Content")]
+        [Tooltip("Progress is saved with this name, and the files in Submissions start with it.")]
         public string personName;
         public string itemName;
         public Sprite itemSprite;
@@ -19,8 +25,6 @@ namespace BassTeam
         public AudioClip voice;
         [Tooltip("Bar heights from 0 to 1, calculated during import.")]
         public float[] waveform = new float[0];
-        [Tooltip("True while this person still uses placeholder content.")]
-        public bool isDummy = true;
 
         /// <summary>For example "Jay's Kitchen Knife".</summary>
         public string FullItemName => personName + "'s " + itemName;

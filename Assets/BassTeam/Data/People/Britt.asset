@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 636708c65f19dc9449e5b718f3022075, type: 3}
   m_Name: Britt
   m_EditorClassIdentifier: BassTeam::BassTeam.PersonData
+  editedByHand: 0
   personName: Britt
   itemName: DUMMY Plant
   itemSprite: {fileID: 21300000, guid: 8381eca5f783ecd4d982155d9c440722, type: 3}
@@ -19,4 +20,3 @@ MonoBehaviour:
   photo: {fileID: 0}
   voice: {fileID: 0}
   waveform: []
-  isDummy: 1

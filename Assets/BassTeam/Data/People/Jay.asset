@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 636708c65f19dc9449e5b718f3022075, type: 3}
   m_Name: Jay
   m_EditorClassIdentifier: BassTeam::BassTeam.PersonData
+  editedByHand: 0
   personName: Jay
   itemName: DUMMY Kitchen Knife
   itemSprite: {fileID: 21300000, guid: ca9413287ac9a5b4f9bfc03c47b9be21, type: 3}
@@ -92,4 +93,3 @@ MonoBehaviour:
   - 0
   - 0
   - 0
-  isDummy: 1

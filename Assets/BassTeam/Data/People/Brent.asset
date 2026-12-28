@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 636708c65f19dc9449e5b718f3022075, type: 3}
   m_Name: Brent
   m_EditorClassIdentifier: BassTeam::BassTeam.PersonData
+  editedByHand: 0
   personName: Brent
   itemName: DUMMY Extremely Long Item Name That Hardly Fits Anywhere
   itemSprite: {fileID: 21300000, guid: 956e13c6b13a54442b84a094ea542c76, type: 3}
@@ -92,4 +93,3 @@ MonoBehaviour:
   - 0.52559507
   - 0.34575948
   - 0.0015815531
-  isDummy: 1

@@ -9,15 +9,20 @@ namespace BassTeam
     /// <summary>"You've got Jay's Kitchen Knife" with its two buttons. Mouse only, so Space cannot press them.</summary>
     public sealed class CatchPanel : MonoBehaviour
     {
+        /// <summary>The pixel font is only sharp in these sizes.</summary>
         private const int BigText = 32;
         private const int SmallText = 16;
-        private const int MaxTextWidth = 580;
-        private const int Padding = 16;
 
         [SerializeField] private RectTransform banner;
         [SerializeField] private TMP_Text itemLabel;
         [SerializeField] private Button readLetterButton;
         [SerializeField] private Button keepFishingButton;
+
+        [Header("Banner width in pixels, grows with the item name")]
+        [SerializeField] private int minBannerWidth = 160;
+        [Tooltip("Longer names switch to the small text size.")]
+        [SerializeField] private int maxTextWidth = 580;
+        [SerializeField] private int padding = 16;
 
         public event Action ReadLetter;
         public event Action KeepFishing;
@@ -44,16 +49,18 @@ namespace BassTeam
         {
             itemLabel.fontSize = BigText;
             float textWidth = itemLabel.GetPreferredValues(itemName).x;
-            if (textWidth > MaxTextWidth)
+            if (textWidth > maxTextWidth)
             {
                 itemLabel.fontSize = SmallText;
-                textWidth = Mathf.Min(MaxTextWidth, itemLabel.GetPreferredValues(itemName).x);
+                textWidth = Mathf.Min(maxTextWidth, itemLabel.GetPreferredValues(itemName).x);
             }
 
             itemLabel.text = itemName;
-            float width = Mathf.Ceil(Mathf.Max(textWidth + Padding * 2, 160f) * 0.5f) * 2f;
-            PixelLayout.Resize(banner, width, banner.sizeDelta.y);
-            PixelLayout.Place(banner, (PixelRoot.Width - width) * 0.5f, -banner.anchoredPosition.y);
+            Vector2 center = PixelLayout.Center(banner);
+            float top = PixelLayout.TopLeft(banner).y;
+            float width = Mathf.Ceil(Mathf.Max(textWidth + padding * 2, minBannerWidth) * 0.5f) * 2f;
+            PixelLayout.Resize(banner, width, banner.rect.height);
+            PixelLayout.Place(banner, center.x - width * 0.5f, top);
         }
 
         private IEnumerator EnableButtons(float delay)
