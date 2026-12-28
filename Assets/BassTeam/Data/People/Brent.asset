@@ -13,6 +13,83 @@ MonoBehaviour:
   m_Name: Brent
   m_EditorClassIdentifier: BassTeam::BassTeam.PersonData
   personName: Brent
-  itemName: DUMMY Item
+  itemName: DUMMY Extremely Long Item Name That Hardly Fits Anywhere
   itemSprite: {fileID: 21300000, guid: 956e13c6b13a54442b84a094ea542c76, type: 3}
+  letter: 'Dear Bass,
+
+
+    This is a DUMMY letter, so please do not get emotional yet. The real one will be here soon.
+
+
+    Thank you for every coffee, every quick chat that took an hour, and every time you had our backs. The team will not be the same without you.
+
+
+    Take care, and catch something big.'
+  photo: {fileID: 2800000, guid: 35aacb255daac4b4b83b145b1f148732, type: 3}
+  voice: {fileID: 8300000, guid: 4ad07a8fd92ccce4fa7511b6c17b0488, type: 3}
+  waveform:
+  - 0
+  - 0.22538674
+  - 0.20913719
+  - 0.43311766
+  - 0.76893306
+  - 0.24967825
+  - 0
+  - 0
+  - 0
+  - 0.18091293
+  - 0.19842204
+  - 0.69699955
+  - 0.42297068
+  - 0.31876203
+  - 0.35584888
+  - 0.46069518
+  - 0.1779663
+  - 0.17868799
+  - 0
+  - 0.00047340384
+  - 0.5329559
+  - 0.3623556
+  - 0.57836264
+  - 0.334345
+  - 0.46019915
+  - 0.0016180559
+  - 0
+  - 0
+  - 0
+  - 0.19774425
+  - 0.2689112
+  - 0.44243842
+  - 0.25363973
+  - 1
+  - 0.3884968
+  - 0.80238104
+  - 0.38272345
+  - 0.50682205
+  - 0.59446317
+  - 0
+  - 0.03557706
+  - 0.33433142
+  - 0.543604
+  - 0.35702217
+  - 0.2712059
+  - 0.25055298
+  - 0.23401585
+  - 0
+  - 0.1627726
+  - 0.35241428
+  - 0.44812107
+  - 0.36355075
+  - 0.3055709
+  - 0.2079084
+  - 0.0000042190077
+  - 0
+  - 0
+  - 0
+  - 0.14664543
+  - 0.6900269
+  - 0.4593391
+  - 0.50811094
+  - 0.3413635
+  - 0.0009843427
   isDummy: 1

@@ -13,6 +13,101 @@ MonoBehaviour:
   m_Name: Ricardo
   m_EditorClassIdentifier: BassTeam::BassTeam.PersonData
   personName: Ricardo
-  itemName: DUMMY Item
+  itemName: DUMMY Football
   itemSprite: {fileID: 21300000, guid: 837db39622950ef4c885caa786c8da79, type: 3}
+  letter: 'Dear Bass,
+
+
+    This DUMMY letter is too long on purpose, so it has to scroll.
+
+
+    Paragraph 1. We started this project with nothing but a whiteboard and a bad idea. You looked at it, smiled, and asked the one question nobody else dared to ask. That is how every good thing here began.
+
+
+    Paragraph 2. We started this project with nothing but a whiteboard and a bad idea. You looked at it, smiled, and asked the one question nobody else dared to ask. That is how every good thing here began.
+
+
+    Paragraph 3. We started this project with nothing but a whiteboard and a bad idea. You looked at it, smiled, and asked the one question nobody else dared to ask. That is how every good thing here began.
+
+
+    Paragraph 4. We started this project with nothing but a whiteboard and a bad idea. You looked at it, smiled, and asked the one question nobody else dared to ask. That is how every good thing here began.
+
+
+    Paragraph 5. We started this project with nothing but a whiteboard and a bad idea. You looked at it, smiled, and asked the one question nobody else dared to ask. That is how every good thing here began.
+
+
+    Paragraph 6. We started this project with nothing but a whiteboard and a bad idea. You looked at it, smiled, and asked the one question nobody else dared to ask. That is how every good thing here began.
+
+
+    Paragraph 7. We started this project with nothing but a whiteboard and a bad idea. You looked at it, smiled, and asked the one question nobody else dared to ask. That is how every good thing here began.
+
+
+    LAST LINE: if you can read this, scrolling works.'
+  photo: {fileID: 2800000, guid: 374227e82c0fc4e45b8a4a95401510ce, type: 3}
+  voice: {fileID: 8300000, guid: a692fce829de356418c5e691e01311b6, type: 3}
+  waveform:
+  - 0.40133187
+  - 0.3052104
+  - 0.29964176
+  - 0.0021652756
+  - 0.7700343
+  - 0.9475778
+  - 0.18571346
+  - 0.48484072
+  - 0.5121459
+  - 0
+  - 0.41319427
+  - 0.67317975
+  - 0.8533075
+  - 0.07228467
+  - 0.79859614
+  - 0.3942011
+  - 0
+  - 0.5544018
+  - 0.61642605
+  - 0
+  - 0.74820125
+  - 0.5357681
+  - 0
+  - 0.44848418
+  - 0.30696005
+  - 0
+  - 0.58824325
+  - 0.36028886
+  - 0.64763206
+  - 0.6902773
+  - 0.6854314
+  - 0.6172072
+  - 0.8898492
+  - 0.815744
+  - 0.7975398
+  - 0
+  - 0.41320065
+  - 0.883643
+  - 0.722275
+  - 0.5483853
+  - 0.37575382
+  - 0.7282392
+  - 0.92647743
+  - 0.84572524
+  - 0.18761516
+  - 0.6984651
+  - 0.9156632
+  - 0.002912456
+  - 0.42094737
+  - 0.38680023
+  - 0.8497251
+  - 0.49979386
+  - 0.18142952
+  - 0.7037928
+  - 0.5898733
+  - 0.65736896
+  - 0.79428333
+  - 0.4219955
+  - 0.8117135
+  - 1
+  - 0.2722334
+  - 0
+  - 0.7900418
+  - 0.027934061
   isDummy: 1

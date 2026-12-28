@@ -13,6 +13,19 @@ MonoBehaviour:
   m_Name: Dev
   m_EditorClassIdentifier: BassTeam::BassTeam.PersonData
   personName: Dev
-  itemName: DUMMY Item
+  itemName: DUMMY Keyboard
   itemSprite: {fileID: 21300000, guid: 20a887b47b0045d40b7516c2c5de0ed5, type: 3}
+  letter: 'Dear Bass,
+
+
+    This is a DUMMY letter, so please do not get emotional yet. The real one will be here soon.
+
+
+    Thank you for every coffee, every quick chat that took an hour, and every time you had our backs. The team will not be the same without you.
+
+
+    Take care, and catch something big.'
+  photo: {fileID: 0}
+  voice: {fileID: 0}
+  waveform: []
   isDummy: 1

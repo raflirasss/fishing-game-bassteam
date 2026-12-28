@@ -1,7 +1,7 @@
 {
     "name": "BassTeam.Tests",
     "rootNamespace": "BassTeam.Tests",
-    "references": ["BassTeam", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": ["BassTeam", "BassTeam.Editor", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
     "includePlatforms": ["Editor"],
     "overrideReferences": true,
     "precompiledReferences": ["nunit.framework.dll"],

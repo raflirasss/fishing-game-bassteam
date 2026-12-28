@@ -13,6 +13,83 @@ MonoBehaviour:
   m_Name: Brendan
   m_EditorClassIdentifier: BassTeam::BassTeam.PersonData
   personName: Brendan
-  itemName: DUMMY Item
+  itemName: DUMMY Guitar
   itemSprite: {fileID: 21300000, guid: 366cf35631b64a14ea74c104f78dc051, type: 3}
+  letter: 'Dear Bass,
+
+
+    This is a DUMMY letter, so please do not get emotional yet. The real one will be here soon.
+
+
+    Thank you for every coffee, every quick chat that took an hour, and every time you had our backs. The team will not be the same without you.
+
+
+    Take care, and catch something big.'
+  photo: {fileID: 2800000, guid: 163151e7dd4e3fb4693709f8cd1005a9, type: 3}
+  voice: {fileID: 8300000, guid: d12cee1d43cc1bf408b11fe149fd7400, type: 3}
+  waveform:
+  - 0.70226836
+  - 0.82980573
+  - 0.5328204
+  - 0.7220792
+  - 0.6819731
+  - 0.4597036
+  - 0.8664169
+  - 0.6757985
+  - 0.67525846
+  - 0.3989223
+  - 0.6708575
+  - 0.5176235
+  - 0.6527557
+  - 0.4770211
+  - 0.36160478
+  - 0.70660263
+  - 0.58074266
+  - 0.45569423
+  - 0.8504192
+  - 0.3389432
+  - 0.5820865
+  - 0.5268114
+  - 0.47372413
+  - 0.653888
+  - 0.6559752
+  - 0.46224794
+  - 0.6003431
+  - 0.40789974
+  - 0.30642703
+  - 0.4498892
+  - 0.42773637
+  - 0.65803087
+  - 0.5422862
+  - 0.54948753
+  - 0.58588153
+  - 0.52431923
+  - 0.23602687
+  - 0.6494839
+  - 0.24288131
+  - 0.7168175
+  - 0.51082444
+  - 0.4484877
+  - 0.6227889
+  - 0.81960726
+  - 0.48280808
+  - 1
+  - 0.5728082
+  - 0.360382
+  - 0.7065535
+  - 0.55749273
+  - 0.60823184
+  - 0.3253962
+  - 0.7658656
+  - 0.37110364
+  - 0.84517694
+  - 0.7927951
+  - 0.6570991
+  - 0.08393387
+  - 0.8784376
+  - 0.4294536
+  - 0.6967015
+  - 0.5520425
+  - 0.37405053
+  - 0.78974706
   isDummy: 1

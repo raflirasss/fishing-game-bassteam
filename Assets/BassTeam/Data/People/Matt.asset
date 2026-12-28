@@ -13,6 +13,83 @@ MonoBehaviour:
   m_Name: Matt
   m_EditorClassIdentifier: BassTeam::BassTeam.PersonData
   personName: Matt
-  itemName: DUMMY Item
+  itemName: DUMMY Panorama
   itemSprite: {fileID: 21300000, guid: 9da762a3fceee1e44a629b432e90321e, type: 3}
+  letter: 'Dear Bass,
+
+
+    This is a DUMMY letter, so please do not get emotional yet. The real one will be here soon.
+
+
+    Thank you for every coffee, every quick chat that took an hour, and every time you had our backs. The team will not be the same without you.
+
+
+    Take care, and catch something big.'
+  photo: {fileID: 2800000, guid: ff2c5200200d3544cbbb281d11b9ba15, type: 3}
+  voice: {fileID: 8300000, guid: 373d0f0781c73044aabf1ce70753fab2, type: 3}
+  waveform:
+  - 0.00079577626
+  - 0.50856864
+  - 0.8152518
+  - 1
+  - 0.44607863
+  - 0.44605005
+  - 0.8531073
+  - 0.40048608
+  - 0.00000405144
+  - 0
+  - 0
+  - 0.23824297
+  - 0.2840574
+  - 0.7064921
+  - 0.021561898
+  - 0.00013134416
+  - 0.42850932
+  - 0.98479515
+  - 0.43068174
+  - 0
+  - 0
+  - 0
+  - 0.44350532
+  - 0.46521834
+  - 0.75057405
+  - 0.7706698
+  - 0.7787867
+  - 0.58546954
+  - 0.62528616
+  - 0.5332161
+  - 0
+  - 0.39211425
+  - 0.5198972
+  - 0.83171594
+  - 0.07814973
+  - 0
+  - 0.001187055
+  - 0.756377
+  - 0.45655409
+  - 0.5450978
+  - 0.3769093
+  - 0.6882903
+  - 0
+  - 0
+  - 0.54078597
+  - 0.53912055
+  - 0.35163406
+  - 0
+  - 0
+  - 0
+  - 0.24043728
+  - 0.637994
+  - 0.29517
+  - 0
+  - 0
+  - 0.5784535
+  - 0.5326912
+  - 0.6904195
+  - 0.84141934
+  - 0.5340788
+  - 0
+  - 0
+  - 0
+  - 0
   isDummy: 1

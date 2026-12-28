@@ -13,6 +13,83 @@ MonoBehaviour:
   m_Name: Rhylee
   m_EditorClassIdentifier: BassTeam::BassTeam.PersonData
   personName: Rhylee
-  itemName: DUMMY Item
+  itemName: DUMMY Camera
   itemSprite: {fileID: 21300000, guid: 2570e82246b50054880e296cbd49ab8a, type: 3}
+  letter: 'Dear Bass,
+
+
+    This is a DUMMY letter, so please do not get emotional yet. The real one will be here soon.
+
+
+    Thank you for every coffee, every quick chat that took an hour, and every time you had our backs. The team will not be the same without you.
+
+
+    Take care, and catch something big.'
+  photo: {fileID: 2800000, guid: f85c60139de475946ad20823b01eddb9, type: 3}
+  voice: {fileID: 8300000, guid: e89fa06bc3335a04eb4236176e0d7dc9, type: 3}
+  waveform:
+  - 0
+  - 0.18253139
+  - 0.73488176
+  - 0.40096334
+  - 0.93964595
+  - 0.49947804
+  - 0.79838735
+  - 0.26466683
+  - 0.1925752
+  - 1
+  - 0.44500464
+  - 0.4731804
+  - 0.000021216145
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0.62934405
+  - 0.43248856
+  - 0.68858427
+  - 0.22111721
+  - 0.59825027
+  - 0.31031245
+  - 0.61550224
+  - 0.7874469
+  - 0.82404107
+  - 0.0024107562
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0.13868994
+  - 0.54179555
+  - 0.40807167
+  - 0.3403036
+  - 0.3201101
+  - 0
+  - 0
+  - 0
+  - 0.20910107
+  - 0.5652351
+  - 0.19805926
+  - 0.2687947
+  - 0.6446396
+  - 0.8883656
+  - 0.04002528
+  - 0
+  - 0.40720925
+  - 0.64583904
+  - 0.30576998
+  - 0.21031079
+  - 0.26760602
+  - 0.7495198
+  - 0.108541615
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0.04637202
+  - 0.47671464
+  - 0.21425527
+  - 0.4826095
+  - 0.23566607
+  - 0.5378273
   isDummy: 1

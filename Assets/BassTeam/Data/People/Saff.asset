@@ -13,6 +13,83 @@ MonoBehaviour:
   m_Name: Saff
   m_EditorClassIdentifier: BassTeam::BassTeam.PersonData
   personName: Saff
-  itemName: DUMMY Item
+  itemName: DUMMY Umbrella
   itemSprite: {fileID: 21300000, guid: 37c0d96114f2a5549b28a95a49564740, type: 3}
+  letter: 'Dear Bass,
+
+
+    This is a DUMMY letter, so please do not get emotional yet. The real one will be here soon.
+
+
+    Thank you for every coffee, every quick chat that took an hour, and every time you had our backs. The team will not be the same without you.
+
+
+    Take care, and catch something big.'
+  photo: {fileID: 0}
+  voice: {fileID: 8300000, guid: d77fc5097b2f9004ab37c84032f5e847, type: 3}
+  waveform:
+  - 0.2250134
+  - 0.9156328
+  - 0.48390117
+  - 0.2766427
+  - 0.28956777
+  - 0.63047826
+  - 0.63316786
+  - 0.68930453
+  - 0
+  - 0.5848934
+  - 0.9079239
+  - 0.9266056
+  - 0.17523435
+  - 0.4128005
+  - 0.48772943
+  - 0.6198871
+  - 0.803535
+  - 0.839693
+  - 0.7268671
+  - 0.8031824
+  - 0
+  - 0.113644816
+  - 0.6696504
+  - 0.76110864
+  - 1
+  - 0.693939
+  - 0.5088819
+  - 0
+  - 0.55936354
+  - 0.72607917
+  - 0.00013965508
+  - 0.31366333
+  - 0.5294362
+  - 0.81570613
+  - 0
+  - 0.018710628
+  - 0.34137535
+  - 0.4933057
+  - 0.18464799
+  - 0.0030686662
+  - 0.47558194
+  - 0.34164634
+  - 0
+  - 0.0000030397532
+  - 0.8570107
+  - 0.8388578
+  - 0.5687355
+  - 0.94629633
+  - 0.552651
+  - 0
+  - 0.38496786
+  - 0.8829518
+  - 0.36754787
+  - 0
+  - 0
+  - 0.7928639
+  - 0.6764425
+  - 0.5081706
+  - 0
+  - 0
+  - 0.3411195
+  - 0.4101661
+  - 0.835024
+  - 0.2821147
   isDummy: 1

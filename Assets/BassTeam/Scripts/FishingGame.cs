@@ -49,23 +49,35 @@ namespace BassTeam
         private ItemQueue queue;
         private int escapes;
         private bool keepFishing;
+        private PersonData caughtPerson;
         private PressResult result;
 
         public FishingState State { get; private set; }
         public TimingBar Bar { get; private set; }
         public int CaughtCount => queue.CaughtCount;
+        public PersonData[] People => roster.people;
+
+        /// <summary>True while a panel is open, so Space does not cast behind it.</summary>
+        public bool InputBlocked { get; set; }
+
+        public bool CanOpenBook =>
+            !InputBlocked && (State == FishingState.Idle || State == FishingState.Finished);
+
+        /// <summary>The player wants to read the letter of the item that was just caught.</summary>
+        public event Action<PersonData> ReadLetter;
 
         private static bool SpacePressed =>
             Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
 
         private void Awake()
         {
+            queue = new ItemQueue(roster.people.Length, Array.Empty<int>(), new System.Random());
             catchPanel.KeepFishing += () => keepFishing = true;
+            catchPanel.ReadLetter += () => ReadLetter?.Invoke(caughtPerson);
         }
 
         private IEnumerator Start()
         {
-            queue = new ItemQueue(roster.people.Length, Array.Empty<int>(), new System.Random());
             while (!queue.IsComplete)
             {
                 yield return Idle();
@@ -78,6 +90,11 @@ namespace BassTeam
             ClearStage();
             State = FishingState.Finished;
             prompt.Show("You caught them all!");
+        }
+
+        public bool IsCaught(int person)
+        {
+            return queue.IsCaught(person);
         }
 
         private void ClearStage()
@@ -99,7 +116,7 @@ namespace BassTeam
             State = FishingState.Idle;
             prompt.Show("PRESS SPACE TO\nCAST REEL");
             yield return null;
-            while (!SpacePressed)
+            while (InputBlocked || !SpacePressed)
             {
                 yield return null;
             }
@@ -177,7 +194,7 @@ namespace BassTeam
         private IEnumerator Reel()
         {
             State = FishingState.Reeling;
-            PersonData person = roster.people[queue.Current];
+            caughtPerson = roster.people[queue.Current];
             yield return new WaitForSeconds(tuning.hitPause);
             alert.gameObject.SetActive(true);
             yield return new WaitForSeconds(tuning.alertTime);
@@ -190,7 +207,7 @@ namespace BassTeam
             queue.Catch();
             escapes = 0;
 
-            item.sprite = person.itemSprite;
+            item.sprite = caughtPerson.itemSprite;
             item.gameObject.SetActive(true);
             Vector2 start = bobberTarget - item.rectTransform.sizeDelta * 0.5f;
             for (float elapsed = 0f; elapsed < tuning.itemFlyTime; elapsed += Time.deltaTime)
@@ -203,7 +220,7 @@ namespace BassTeam
             PixelLayout.Place(item.rectTransform, itemAboveHead.x, itemAboveHead.y);
             State = FishingState.Caught;
             keepFishing = false;
-            catchPanel.Show(person.FullItemName, tuning.catchButtonDelay);
+            catchPanel.Show(caughtPerson.FullItemName, tuning.catchButtonDelay);
             while (!keepFishing)
             {
                 yield return null;

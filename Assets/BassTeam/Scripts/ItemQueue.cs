@@ -30,6 +30,11 @@ namespace BassTeam
             }
         }
 
+        public bool IsCaught(int item)
+        {
+            return !remaining.Contains(item);
+        }
+
         public int Draw()
         {
             if (IsComplete)

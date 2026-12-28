@@ -126,11 +126,17 @@ public static class BuildMainScene
         camera.clearFlags = CameraClearFlags.SolidColor;
         camera.backgroundColor = Color.black;
         camera.cullingMask = 0;
+        camera.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
 
         new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
 
         var canvasObject = new GameObject("Canvas", typeof(Canvas), typeof(GraphicRaycaster), typeof(PixelRoot));
-        canvasObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+        var canvas = canvasObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+
+        // TextMeshPro would switch these on later and leave the scene marked as changed.
+        canvas.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1
+            | AdditionalCanvasShaderChannels.Normal | AdditionalCanvasShaderChannels.Tangent;
 
         var root = new GameObject("Root 640x360", typeof(RectTransform), typeof(RectMask2D))
             .GetComponent<RectTransform>();
@@ -161,8 +167,12 @@ public static class BuildMainScene
         TextPanel hint = BuildTextPanel("First Time Hint", root, 60, 16);
         TextPanel message = BuildTextPanel("Message", root, 60, 32);
         CatchPanel catchPanel = BuildCatchPanel(root);
-        IconButton("Settings Button", root, 600, 8, 32, "UI/icon_gear.png");
-        IconButton("Book Button", root, 592, 312, 40, "UI/icon_book.png");
+        Button bookButton = IconButton("Book Button", root, 592, 312, 40, "UI/icon_book.png");
+        BookPanel book = BuildBook(root);
+        LetterPanel letter = BuildLetter(root);
+
+        // Settings open in stage 3. The gear stays above the panels, as in the storyboard.
+        IconButton("Settings Button", root, 600, 8, 32, "UI/icon_gear.png").interactable = false;
 
         var game = new GameObject("Fishing Game").AddComponent<FishingGame>();
         Set(game, "tuning", tuning);
@@ -182,6 +192,12 @@ public static class BuildMainScene
         Set(game, "hint", hint);
         Set(game, "message", message);
         Set(game, "catchPanel", catchPanel);
+
+        var menus = new GameObject("Game Menus").AddComponent<GameMenus>();
+        Set(menus, "game", game);
+        Set(menus, "book", book);
+        Set(menus, "letter", letter);
+        Set(menus, "bookButton", bookButton);
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -224,6 +240,138 @@ public static class BuildMainScene
         return view;
     }
 
+    /// <summary>A dark layer over the scene that also blocks clicks, with a back button in the corner.</summary>
+    private static RectTransform BuildOverlay(string name, RectTransform root, out Button back)
+    {
+        RectTransform overlay = Element(name, root, 0, 0, PixelRoot.Width, PixelRoot.Height);
+        var shade = overlay.gameObject.AddComponent<Image>();
+        shade.color = new Color(Ink.r, Ink.g, Ink.b, 0.6f);
+        back = IconButton("Back Button", overlay, 8, 8, 32, "UI/icon_back.png");
+        return overlay;
+    }
+
+    private static BookPanel BuildBook(RectTransform root)
+    {
+        RectTransform overlay = BuildOverlay("Book Panel", root, out Button back);
+        Picture("Book", overlay, 32, 18, "UI/book_open.png");
+        back.transform.SetAsLastSibling();
+
+        var slots = new BookSlot[Names.Length];
+        for (int i = 0; i < slots.Length; i++)
+        {
+            bool left = i < 9;
+            int onPage = left ? i : i - 9;
+            slots[i] = BuildSlot(overlay, "Slot " + (i + 1), (left ? 48 : 342) + onPage % 3 * 88, 28 + onPage / 3 * 94);
+        }
+
+        TMP_Text counter = Label("Counter", overlay, 342, 224, 248, 40, "7/15", 32);
+        TMP_Text selectedName = Label("Selected Name", overlay, 342, 268, 248, 60, "Jay's Kitchen Knife", 16);
+        selectedName.textWrappingMode = TextWrappingModes.Normal;
+
+        var book = overlay.gameObject.AddComponent<BookPanel>();
+        SetArray(book, "slots", slots);
+        Set(book, "counter", counter);
+        Set(book, "selectedName", selectedName);
+        Set(book, "backButton", back);
+        return book;
+    }
+
+    private static BookSlot BuildSlot(RectTransform parent, string name, int x, int y)
+    {
+        Image frame = Picture(name, parent, x, y, "UI/slot.png", 72, 72);
+        frame.raycastTarget = true;
+        Image item = Picture("Item", frame.rectTransform, 4, 4, "Items/Ben_item.png");
+        TMP_Text question = Label("Question Mark", frame.rectTransform, 0, 16, 72, 40, "?", 32);
+        question.alpha = 0.5f;
+        TMP_Text owner = Label("Name", frame.rectTransform, -8, 72, 88, 20, "Name", 16);
+
+        var slot = frame.gameObject.AddComponent<BookSlot>();
+        Set(slot, "frame", frame);
+        Set(slot, "item", item);
+        Set(slot, "questionMark", question.gameObject);
+        Set(slot, "ownerName", owner);
+        Set(slot, "normalFrame", Art("UI/slot.png"));
+        Set(slot, "selectedFrame", Art("UI/slot_selected.png"));
+        return slot;
+    }
+
+    private static LetterPanel BuildLetter(RectTransform root)
+    {
+        RectTransform overlay = BuildOverlay("Letter Panel", root, out Button back);
+        Image paper = Picture("Paper", overlay, 120, 14, "UI/paper.png", 400, 332);
+        paper.raycastTarget = true;
+
+        // The mask fades its outermost pixels, so it is 2 px wider than the text on both sides.
+        RectTransform viewport = Element("Viewport", paper.rectTransform, 14, 12, 372, 264);
+        viewport.gameObject.AddComponent<RectMask2D>();
+        RectTransform content = Element("Content", viewport, 2, 0, 368, 264);
+        TMP_Text title = LetterText("Title", content, 32);
+        TMP_Text beside = LetterText("Text Beside Photo", content, 16);
+        TMP_Text below = LetterText("Text Below Photo", content, 16);
+
+        RectTransform photoFrame = Element("Photo Frame", content, 251, 1, 118, 118);
+        var border = photoFrame.gameObject.AddComponent<Image>();
+        border.color = Ink;
+        border.raycastTarget = false;
+        var photo = Element("Photo", photoFrame, 1, 1, 116, 116).gameObject.AddComponent<RawImage>();
+        photo.raycastTarget = false;
+
+        Image track = Picture("Scroll Track", paper.rectTransform, 389, 12, "UI/scroll_track.png", 8, 264);
+        Image handle = Picture("Scroll Handle", track.rectTransform, 0, 0, "UI/scroll_handle.png", 8, 60);
+        var scroll = paper.gameObject.AddComponent<PixelScroll>();
+        Set(scroll, "viewport", viewport);
+        Set(scroll, "content", content);
+        Set(scroll, "track", track.rectTransform);
+        Set(scroll, "handle", handle.rectTransform);
+
+        var view = overlay.gameObject.AddComponent<LetterPanel>();
+        Set(view, "viewport", viewport);
+        Set(view, "content", content);
+        Set(view, "scroll", scroll);
+        Set(view, "title", title);
+        Set(view, "textBeside", beside);
+        Set(view, "textBelow", below);
+        Set(view, "photoFrame", photoFrame);
+        Set(view, "photo", photo);
+        Set(view, "voiceNote", BuildVoiceNote(paper.rectTransform));
+        Set(view, "backButton", back);
+        return view;
+    }
+
+    private static VoiceNote BuildVoiceNote(RectTransform paper)
+    {
+        RectTransform bar = Element("Voice Note", paper, 16, 284, 368, 32);
+        Button button = ButtonBox("Play Button", bar, 0, 0, 32, 32);
+        Image icon = Picture("Icon", (RectTransform)button.transform, 8, 7, "UI/icon_play.png");
+        Image box = Picture("Waveform Box", bar, 36, 0, "UI/slider_track.png", 332, 32);
+        var waveform = Element("Waveform", box.rectTransform, 7, 4, 318, 24).gameObject.AddComponent<Waveform>();
+        waveform.color = Hex("#81a5bf");
+        waveform.raycastTarget = false;
+        SetColor(waveform, "playedColor", Hex("#b5dc84"));
+
+        var source = bar.gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        var voice = bar.gameObject.AddComponent<VoiceNote>();
+        Set(voice, "source", source);
+        Set(voice, "button", button);
+        Set(voice, "icon", icon);
+        Set(voice, "playIcon", Art("UI/icon_play.png"));
+        Set(voice, "pauseIcon", Art("UI/icon_pause.png"));
+        Set(voice, "waveform", waveform);
+        return voice;
+    }
+
+    /// <summary>Wrapped text that shows exactly what people wrote, without markup or escape codes.</summary>
+    private static TMP_Text LetterText(string name, RectTransform parent, int size)
+    {
+        TMP_Text label = Label(name, parent, 0, 0, 368, 0, name, size);
+        label.alignment = TextAlignmentOptions.TopLeft;
+        label.textWrappingMode = TextWrappingModes.Normal;
+        label.richText = false;
+        label.parseCtrlCharacters = false;
+        return label;
+    }
+
     private static Button TextButton(string name, RectTransform parent, int x, int y, string text)
     {
         Button button = ButtonBox(name, parent, x, y, 120, 28);
@@ -231,15 +379,13 @@ public static class BuildMainScene
         return button;
     }
 
-    private static void IconButton(string name, RectTransform parent, int x, int y, int size, string icon)
+    private static Button IconButton(string name, RectTransform parent, int x, int y, int size, string icon)
     {
         Button button = ButtonBox(name, parent, x, y, size, size);
         Texture2D texture = Texture(icon);
         Picture("Icon", (RectTransform)button.transform, (size - texture.width) / 2,
             (size - texture.height) / 2 - 1, icon);
-
-        // Book and settings open in later stages.
-        button.interactable = false;
+        return button;
     }
 
     private static Button ButtonBox(string name, RectTransform parent, int x, int y, int width, int height)
@@ -264,6 +410,7 @@ public static class BuildMainScene
     {
         var label = Element(name, parent, x, y, width, height).gameObject.AddComponent<TextMeshProUGUI>();
         label.font = font;
+        label.textStyle = TMP_Style.NormalStyle;
         label.fontSize = size;
         label.text = text;
         label.color = Color.white;
@@ -343,6 +490,26 @@ public static class BuildMainScene
 
         var data = new SerializedObject(target);
         data.FindProperty(field).objectReferenceValue = value;
+        data.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static void SetArray(UnityEngine.Object target, string field, UnityEngine.Object[] values)
+    {
+        var data = new SerializedObject(target);
+        SerializedProperty list = data.FindProperty(field);
+        list.arraySize = values.Length;
+        for (int i = 0; i < values.Length; i++)
+        {
+            list.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+        }
+
+        data.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static void SetColor(UnityEngine.Object target, string field, Color value)
+    {
+        var data = new SerializedObject(target);
+        data.FindProperty(field).colorValue = value;
         data.ApplyModifiedPropertiesWithoutUndo();
     }
 

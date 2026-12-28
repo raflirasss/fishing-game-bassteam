@@ -19,10 +19,12 @@ namespace BassTeam
         [SerializeField] private Button readLetterButton;
         [SerializeField] private Button keepFishingButton;
 
+        public event Action ReadLetter;
         public event Action KeepFishing;
 
         private void Awake()
         {
+            readLetterButton.onClick.AddListener(() => ReadLetter?.Invoke());
             keepFishingButton.onClick.AddListener(() => KeepFishing?.Invoke());
         }
 
@@ -56,10 +58,10 @@ namespace BassTeam
 
         private IEnumerator EnableButtons(float delay)
         {
-            // Letters arrive in stage 2; until then only "Keep fishing" works.
             readLetterButton.interactable = false;
             keepFishingButton.interactable = false;
             yield return new WaitForSeconds(delay);
+            readLetterButton.interactable = true;
             keepFishingButton.interactable = true;
         }
     }

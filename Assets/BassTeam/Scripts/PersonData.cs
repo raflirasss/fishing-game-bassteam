@@ -9,6 +9,13 @@ namespace BassTeam
         public string personName;
         public string itemName;
         public Sprite itemSprite;
+        [TextArea(4, 20)] public string letter;
+        [Tooltip("Optional.")]
+        public Texture2D photo;
+        [Tooltip("Optional.")]
+        public AudioClip voice;
+        [Tooltip("Bar heights from 0 to 1, calculated during import.")]
+        public float[] waveform = new float[0];
         [Tooltip("True while this person still uses placeholder content.")]
         public bool isDummy = true;
 

@@ -129,9 +129,6 @@ def paper():
     box(img, 0, 0, 48, 48, OUTLINE, cut=2)
     box(img, 1, 1, 46, 46, SAND, cut=1)
     rect(img, 2, 1, 43, 43, WHITE)
-    for i in range(3, 45, 4):
-        put(img, i, 45, SKIN)
-        put(img, 45, i, SKIN)
     return img
 
 
@@ -151,6 +148,34 @@ def open_book():
     for step, color in ((0, SAND), (3, SAND)):
         rect(img, 281 - step, 8, 1, 303, color)
         rect(img, 294 + step, 8, 1, 303, color)
+    return img
+
+
+def slot(selected):
+    img = canvas(16, 16)
+    box(img, 0, 0, 16, 16, OUTLINE if selected else BROWN, cut=1)
+    if selected:
+        rect(img, 1, 1, 14, 14, WHITE)
+        rect(img, 3, 3, 10, 10, OUTLINE)
+        rect(img, 4, 4, 8, 8, SAND)
+    else:
+        rect(img, 1, 1, 14, 14, SAND)
+    return img
+
+
+def scroll_track():
+    img = canvas(8, 12)
+    box(img, 0, 0, 8, 12, BROWN, cut=1)
+    rect(img, 1, 1, 6, 10, SAND)
+    return img
+
+
+def scroll_handle():
+    img = canvas(8, 12)
+    box(img, 0, 0, 8, 12, OUTLINE, cut=1)
+    rect(img, 1, 1, 6, 10, GREEN)
+    rect(img, 1, 1, 6, 1, LEAF)
+    rect(img, 1, 9, 6, 2, GREEN_DARK)
     return img
 
 
@@ -198,6 +223,10 @@ def main():
     save(slider_handle(), "UI", "slider_handle.png")
     save(paper(), "UI", "paper.png")
     save(open_book(), "UI", "book_open.png")
+    save(slot(False), "UI", "slot.png")
+    save(slot(True), "UI", "slot_selected.png")
+    save(scroll_track(), "UI", "scroll_track.png")
+    save(scroll_handle(), "UI", "scroll_handle.png")
     save(bar_frame(), "UI", "bar_frame.png")
     save(bar_zone(), "UI", "bar_zone.png")
     save(bar_marker(), "UI", "bar_marker.png")

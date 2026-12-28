@@ -13,6 +13,19 @@ MonoBehaviour:
   m_Name: Tee
   m_EditorClassIdentifier: BassTeam::BassTeam.PersonData
   personName: Tee
-  itemName: DUMMY Item
+  itemName: DUMMY Tea Pot
   itemSprite: {fileID: 21300000, guid: 64799ca6414c17e488d0ed6ece6b0520, type: 3}
+  letter: 'Dear Bass,
+
+
+    This is a DUMMY letter, so please do not get emotional yet. The real one will be here soon.
+
+
+    Thank you for every coffee, every quick chat that took an hour, and every time you had our backs. The team will not be the same without you.
+
+
+    Take care, and catch something big.'
+  photo: {fileID: 2800000, guid: 570089123b773e948a29cbc3f6cad5f7, type: 3}
+  voice: {fileID: 0}
+  waveform: []
   isDummy: 1
