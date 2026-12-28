@@ -35,11 +35,17 @@ def item(initials, color, font):
     return img
 
 
-def main():
-    print("Items")
+def items():
+    """Yields the name and picture of every placeholder."""
     font = ImageFont.truetype(str(FONT), 32)
     for i, (name, initials) in enumerate(PEOPLE):
-        save(item(initials, COLORS[i % len(COLORS)], font), "Items", f"{name}_item.png")
+        yield name, item(initials, COLORS[i % len(COLORS)], font)
+
+
+def main():
+    print("Items")
+    for name, picture in items():
+        save(picture, "Items", f"{name}_item.png")
 
 
 if __name__ == "__main__":

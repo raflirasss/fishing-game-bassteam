@@ -3,7 +3,10 @@ using System.Text;
 
 namespace BassTeam.Editor
 {
-    /// <summary>Reads comma separated text, including quoted fields as written by Excel and Google Sheets.</summary>
+    /// <summary>
+    /// Reads comma separated text, including quoted fields as written by Excel and Google Sheets.
+    /// Excel writes semicolons instead of commas when Windows uses a decimal comma, so both work.
+    /// </summary>
     public static class CsvReader
     {
         public static List<string[]> Read(string text)
@@ -12,6 +15,7 @@ namespace BassTeam.Editor
             var row = new List<string>();
             var field = new StringBuilder();
             bool quoted = false;
+            char separator = FindSeparator(text);
 
             for (int i = 0; i < text.Length; i++)
             {
@@ -36,7 +40,7 @@ namespace BassTeam.Editor
                 {
                     quoted = true;
                 }
-                else if (c == ',')
+                else if (c == separator)
                 {
                     row.Add(field.ToString().Trim());
                     field.Clear();
@@ -53,6 +57,12 @@ namespace BassTeam.Editor
 
             EndRow(rows, row, field);
             return rows;
+        }
+
+        private static char FindSeparator(string text)
+        {
+            string header = text.Split('\n')[0];
+            return header.Contains(";") && !header.Contains(",") ? ';' : ',';
         }
 
         private static void EndRow(List<string[]> rows, List<string> row, StringBuilder field)

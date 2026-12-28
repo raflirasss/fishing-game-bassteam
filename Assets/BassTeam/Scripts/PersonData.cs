@@ -6,6 +6,9 @@ namespace BassTeam
     [CreateAssetMenu(menuName = "Bass Team/Person")]
     public sealed class PersonData : ScriptableObject
     {
+        /// <summary>Width and height of the item picture in pixels.</summary>
+        public const int ItemSize = 64;
+
         public string personName;
         public string itemName;
         public Sprite itemSprite;

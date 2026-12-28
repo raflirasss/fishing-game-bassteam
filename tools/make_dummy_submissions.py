@@ -1,25 +1,24 @@
-"""Fills Submissions/ with 15 clearly marked DUMMY entries for testing.
+"""Creates 15 clearly marked DUMMY entries in tools/dummy_submissions.
 
-Real submissions are never overwritten: the script stops as soon as people.csv
-contains an item that is not marked DUMMY. Needs ffmpeg for the voice notes.
+The import uses them for people who have not sent anything to Submissions/ yet.
+Needs ffmpeg for the voice notes.
 Usage: python tools/make_dummy_submissions.py
 """
 import csv
 import math
 import random
-import shutil
 import struct
 import subprocess
-import sys
 import tempfile
 import wave
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from pixel import ART, GREEN, NAVY, RED, ROOT, SAND, SKY, TEAL, WHITE, rgba
+import make_items
+from pixel import GREEN, NAVY, RED, ROOT, SAND, SKY, TEAL, WHITE, rgba
 
-TARGET = ROOT / "Submissions"
+TARGET = ROOT / "tools" / "dummy_submissions"
 FONT = ROOT / "Assets" / "BassTeam" / "Fonts" / "Jersey10-px16.ttf"
 RATE = 44100
 
@@ -60,16 +59,6 @@ PEOPLE = [
     ("George", "DUMMY Hat", SHORT, (800, 600), 4),
     ("Jason", "DUMMY Motorbike", NORMAL, (800, 533), 15),
 ]
-
-
-def stop_if_real():
-    listing = TARGET / "people.csv"
-    if not listing.exists():
-        return
-    with open(listing, newline="", encoding="utf-8-sig") as file:
-        for row in csv.DictReader(file):
-            if "DUMMY" not in row["item_name"]:
-                sys.exit(f"Stopped: {row['name']} already has a real item, nothing was changed.")
 
 
 def photo(name, size, index):
@@ -114,15 +103,15 @@ def voice(name, seconds, folder):
 
 
 def main():
-    stop_if_real()
     TARGET.mkdir(exist_ok=True)
     with open(TARGET / "people.csv", "w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
         writer.writerow(["name", "item_name"])
         writer.writerows((name, item) for name, item, *_ in PEOPLE)
+    pictures = dict(make_items.items())
     with tempfile.TemporaryDirectory() as folder:
         for index, (name, item, letter, photo_size, seconds) in enumerate(PEOPLE):
-            shutil.copyfile(ART / "Items" / f"{name}_item.png", TARGET / f"{name}_item.png")
+            pictures[name].save(TARGET / f"{name}_item.png")
             (TARGET / f"{name}_letter.txt").write_text(letter, encoding="utf-8")
             if photo_size:
                 photo(name, photo_size, index)

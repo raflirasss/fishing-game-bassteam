@@ -6,6 +6,7 @@ Usage: python tools/make_all.py
 import make_bass
 import make_fishing
 import make_font
+import make_icon
 import make_items
 import make_sfx
 import make_ui
@@ -17,5 +18,6 @@ if __name__ == "__main__":
     make_fishing.main()
     make_ui.main()
     make_items.main()
+    make_icon.main()
     make_vfx.main()
     make_sfx.main()
