@@ -6,6 +6,8 @@ namespace BassTeam
     /// <summary>Splashes, stars and small movements around the fishing loop. All on the pixel grid.</summary>
     public sealed class FishingEffects : MonoBehaviour
     {
+        [Tooltip("Holds the splashes and the ripple. The game puts its center on the bobber.")]
+        [SerializeField] private RectTransform waterSpot;
         [SerializeField] private Flipbook splash;
         [SerializeField] private Flipbook smallSplash;
         [SerializeField] private Flipbook bigSplash;
@@ -29,6 +31,12 @@ namespace BassTeam
         private void Awake()
         {
             alertHome = PixelLayout.TopLeft(alert);
+        }
+
+        public void PlaceWaterSpot(Vector2 center)
+        {
+            Vector2 corner = center - waterSpot.rect.size * 0.5f;
+            PixelLayout.Place(waterSpot, corner.x, corner.y);
         }
 
         /// <summary>How far the bobber is pulled under right now while something is on the hook.</summary>

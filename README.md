@@ -31,7 +31,7 @@ Semua dilakukan di Unity Editor, tanpa menyentuh kode. **Ubah saat Play Mode mat
 
 Seret saja di Scene view. Game membaca posisi dari scene dan membulatkannya ke pixel saat mulai.
 
-- **Bobber**: tempat kail mendarat. Pilih juga `Ripple`, `Splash`, `Small Splash`, `Big Splash`, dan `Alert`, lalu geser bersamaan supaya cipratannya ikut.
+- **Bobber**: tempat kail mendarat. Cipratan dan riak ikut sendiri. Geser juga `Alert`, tanda "!" yang muncul saat kena.
 - **Rod Tip** (anak dari `Rod`): ujung joran, tempat tali dimulai.
 - **Caught Item**: posisi barang di atas kepala Bass.
 - **Lake Area**: daerah kilau air.

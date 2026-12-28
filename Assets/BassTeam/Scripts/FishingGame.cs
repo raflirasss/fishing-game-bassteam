@@ -83,6 +83,7 @@ namespace BassTeam
             lineStart = PixelLayout.CenterIn(line.transform.parent, rodTip);
             bobberHome = PixelLayout.Center(bobber);
             itemHome = PixelLayout.TopLeft(item.rectTransform);
+            effects.PlaceWaterSpot(bobberHome);
             catchPanel.KeepFishing += () => keepFishing = true;
             catchPanel.ReadLetter += () => ReadLetter?.Invoke(caughtPerson);
         }

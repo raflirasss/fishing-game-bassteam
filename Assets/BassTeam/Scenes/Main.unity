@@ -2600,12 +2600,9 @@ RectTransform:
   - {fileID: 1628783828}
   - {fileID: 354257291}
   - {fileID: 1808590686}
-  - {fileID: 1085913859}
-  - {fileID: 1730313162}
-  - {fileID: 944295155}
-  - {fileID: 1326221907}
   - {fileID: 1075001186}
   - {fileID: 880401521}
+  - {fileID: 806343124}
   m_Father: {fileID: 96597998}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
@@ -3393,6 +3390,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eb599d56ead42fc47a9a69d302df5bbe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BassTeam::BassTeam.FishingEffects
+  waterSpot: {fileID: 806343124}
   splash: {fileID: 1730313163}
   smallSplash: {fileID: 944295156}
   bigSplash: {fileID: 1326221908}
@@ -4027,6 +4025,46 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 790940331}
   m_CullTransparentMesh: 1
+--- !u!1 &806343123
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 806343124}
+  m_Layer: 0
+  m_Name: Water Spot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &806343124
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 806343123}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1085913859}
+  - {fileID: 1730313162}
+  - {fileID: 944295155}
+  - {fileID: 1326221907}
+  m_Father: {fileID: 430814891}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 447, y: -231}
+  m_SizeDelta: {x: 2, y: 2}
+  m_Pivot: {x: 0, y: 1}
 --- !u!1 &809513386
 GameObject:
   m_ObjectHideFlags: 0
@@ -4832,11 +4870,11 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 430814891}
+  m_Father: {fileID: 806343124}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 428, y: -214}
+  m_AnchoredPosition: {x: -19, y: 17}
   m_SizeDelta: {x: 40, y: 28}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &944295156
@@ -5603,11 +5641,11 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 430814891}
+  m_Father: {fileID: 806343124}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 412, y: -226}
+  m_AnchoredPosition: {x: -35, y: 5}
   m_SizeDelta: {x: 72, y: 20}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1085913860
@@ -6807,11 +6845,11 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 430814891}
+  m_Father: {fileID: 806343124}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 396, y: -158}
+  m_AnchoredPosition: {x: -51, y: 73}
   m_SizeDelta: {x: 104, y: 88}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1326221908
@@ -9800,11 +9838,11 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 430814891}
+  m_Father: {fileID: 806343124}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 424, y: -202}
+  m_AnchoredPosition: {x: -23, y: 29}
   m_SizeDelta: {x: 48, y: 40}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1730313163
