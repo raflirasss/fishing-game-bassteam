@@ -1,0 +1,7 @@
+{
+    "name": "BassTeam.Editor",
+    "rootNamespace": "BassTeam.Editor",
+    "references": ["BassTeam"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}

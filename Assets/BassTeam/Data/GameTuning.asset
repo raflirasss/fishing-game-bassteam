@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e548d9d466c0e274285e9ceccd50b5d6, type: 3}
+  m_Name: GameTuning
+  m_EditorClassIdentifier: BassTeam::BassTeam.GameTuning
+  sweepTimeFirst: 1.4
+  sweepTimeLast: 0.95
+  zoneWidthFirst: 0.26
+  zoneWidthLast: 0.16
+  variation: 0.1
+  zoneBonusPerEscape: 0.04
+  zoneWidthMax: 0.35
+  inputLock: 0.2
+  missesAllowed: 2
+  hitGrace: 0.012
+  castTime: 0.55
+  biteWaitMin: 1.5
+  biteWaitMax: 4
+  hitPause: 0.1
+  alertTime: 0.5
+  itemFlyTime: 0.6
+  missShakeTime: 0.35
+  escapeMessageTime: 1.4
+  catchButtonDelay: 0.4

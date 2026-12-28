@@ -1,0 +1,6 @@
+{
+    "name": "BassTeam",
+    "rootNamespace": "BassTeam",
+    "references": ["Unity.TextMeshPro", "UnityEngine.UI", "Unity.InputSystem"],
+    "autoReferenced": true
+}
