@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -19,19 +21,19 @@ namespace BassTeam
         [Header("Data")]
         [SerializeField] private GameTuning tuning;
         [SerializeField] private Roster roster;
+        [SerializeField] private SaveSystem save;
 
         [Header("Bass")]
         [SerializeField] private Flipbook bass;
         [SerializeField] private Texture2D idleBack;
         [SerializeField] private Texture2D fishBack;
         [SerializeField] private Texture2D holdFront;
+        [SerializeField] private Texture2D idleFront;
 
         [Header("Tackle, positions in game pixels")]
         [SerializeField] private GameObject rod;
         [SerializeField] private FishingLine line;
         [SerializeField] private RectTransform bobber;
-        [SerializeField] private Flipbook splash;
-        [SerializeField] private RectTransform alert;
         [SerializeField] private Vector2 rodTip = new Vector2(382f, 185f);
         [SerializeField] private Vector2 bobberTarget = new Vector2(448f, 232f);
 
@@ -39,12 +41,17 @@ namespace BassTeam
         [SerializeField] private Image item;
         [SerializeField] private Vector2 itemAboveHead = new Vector2(283f, 138f);
 
+        [Header("Effects")]
+        [SerializeField] private FishingEffects effects;
+        [SerializeField] private GameAudio sounds;
+
         [Header("UI")]
         [SerializeField] private TimingBarView barView;
         [SerializeField] private TextPanel prompt;
         [SerializeField] private TextPanel hint;
         [SerializeField] private TextPanel message;
         [SerializeField] private CatchPanel catchPanel;
+        [SerializeField] private EndingPanel ending;
 
         private ItemQueue queue;
         private int escapes;
@@ -60,8 +67,8 @@ namespace BassTeam
         /// <summary>True while a panel is open, so Space does not cast behind it.</summary>
         public bool InputBlocked { get; set; }
 
-        public bool CanOpenBook =>
-            !InputBlocked && (State == FishingState.Idle || State == FishingState.Finished);
+        /// <summary>Nothing is on the hook, so book and settings may open.</summary>
+        public bool IsResting => State == FishingState.Idle || State == FishingState.Finished;
 
         /// <summary>The player wants to read the letter of the item that was just caught.</summary>
         public event Action<PersonData> ReadLetter;
@@ -71,13 +78,17 @@ namespace BassTeam
 
         private void Awake()
         {
-            queue = new ItemQueue(roster.people.Length, Array.Empty<int>(), new System.Random());
+            // Saved by name, so the order of the roster may change later.
+            IEnumerable<int> caught = Enumerable.Range(0, roster.people.Length)
+                .Where(i => save.Data.caught.Contains(roster.people[i].personName));
+            queue = new ItemQueue(roster.people.Length, caught, new System.Random());
             catchPanel.KeepFishing += () => keepFishing = true;
             catchPanel.ReadLetter += () => ReadLetter?.Invoke(caughtPerson);
         }
 
         private IEnumerator Start()
         {
+            bool alreadyFinished = queue.IsComplete;
             while (!queue.IsComplete)
             {
                 yield return Idle();
@@ -89,7 +100,13 @@ namespace BassTeam
 
             ClearStage();
             State = FishingState.Finished;
-            prompt.Show("You caught them all!");
+            bass.SetSheet(idleFront);
+            ending.Show();
+            if (!alreadyFinished)
+            {
+                effects.Celebrate();
+                sounds.Play(Sound.Finale);
+            }
         }
 
         public bool IsCaught(int person)
@@ -101,13 +118,15 @@ namespace BassTeam
         {
             bass.SetSheet(idleBack);
             ShowTackle(false);
-            alert.gameObject.SetActive(false);
+            effects.HideAlert();
+            effects.HideShine();
             item.gameObject.SetActive(false);
             barView.Hide();
             prompt.Hide();
             hint.Hide();
             message.Hide();
             catchPanel.Hide();
+            ending.Hide();
         }
 
         private IEnumerator Idle()
@@ -127,6 +146,7 @@ namespace BassTeam
         private IEnumerator Cast()
         {
             State = FishingState.Casting;
+            sounds.Play(Sound.Cast);
             bass.SetSheet(fishBack);
             ShowTackle(true);
             for (float elapsed = 0f; elapsed < tuning.castTime; elapsed += Time.deltaTime)
@@ -136,7 +156,8 @@ namespace BassTeam
             }
 
             MoveBobber(bobberTarget);
-            splash.Restart();
+            effects.Land();
+            sounds.Play(Sound.Splash);
         }
 
         private IEnumerator WaitForBite()
@@ -158,6 +179,7 @@ namespace BassTeam
                 Random.Range(-1f, 1f), Random.Range(-1f, 1f));
             Bar = new TimingBar(settings, Random.value, tuning);
             barView.Show(Bar);
+            sounds.Play(Sound.BarAppear);
             if (queue.CaughtCount == 0)
             {
                 hint.Show("Press SPACE when the marker is in the green!");
@@ -177,6 +199,7 @@ namespace BassTeam
 
                 if (result == PressResult.Miss || result == PressResult.Lost)
                 {
+                    sounds.Play(Sound.Miss);
                     yield return barView.Shake(tuning.missShakeTime);
                     if (result == PressResult.Lost)
                     {
@@ -195,17 +218,28 @@ namespace BassTeam
         {
             State = FishingState.Reeling;
             caughtPerson = roster.people[queue.Current];
-            yield return new WaitForSeconds(tuning.hitPause);
-            alert.gameObject.SetActive(true);
-            yield return new WaitForSeconds(tuning.alertTime);
-
-            alert.gameObject.SetActive(false);
-            barView.Hide();
-            ShowTackle(false);
-            splash.Restart();
-            bass.SetSheet(holdFront);
             queue.Catch();
             escapes = 0;
+            save.Data.caught.Add(caughtPerson.personName);
+            save.Write();
+
+            sounds.Play(Sound.Hit);
+            barView.Flash();
+            yield return new WaitForSeconds(tuning.hitPause);
+            effects.ShowAlert();
+            sounds.Play(Sound.Reel);
+            for (float elapsed = 0f; elapsed < tuning.alertTime; elapsed += Time.deltaTime)
+            {
+                MoveBobber(bobberTarget + new Vector2(0f, FishingEffects.Tug(elapsed)));
+                yield return null;
+            }
+
+            effects.HideAlert();
+            barView.Hide();
+            ShowTackle(false);
+            effects.LeaveWater();
+            sounds.Play(Sound.Splash);
+            bass.SetSheet(holdFront);
 
             item.sprite = caughtPerson.itemSprite;
             item.gameObject.SetActive(true);
@@ -214,10 +248,14 @@ namespace BassTeam
             {
                 Vector2 position = Arc(start, itemAboveHead, FlyHeight, elapsed / tuning.itemFlyTime);
                 PixelLayout.Place(item.rectTransform, position.x, position.y);
+                effects.Follow(item.rectTransform);
                 yield return null;
             }
 
             PixelLayout.Place(item.rectTransform, itemAboveHead.x, itemAboveHead.y);
+            effects.Follow(item.rectTransform);
+            sounds.Play(Sound.Catch);
+            yield return effects.Arrive(item.rectTransform, itemAboveHead, queue.IsComplete);
             State = FishingState.Caught;
             keepFishing = false;
             catchPanel.Show(caughtPerson.FullItemName, tuning.catchButtonDelay);
@@ -234,7 +272,8 @@ namespace BassTeam
             escapes++;
             barView.Hide();
             ShowTackle(false);
-            splash.Restart();
+            effects.Escape();
+            sounds.Play(Sound.Lost);
             bass.SetSheet(idleBack);
             message.Show("It got away!");
             yield return new WaitForSeconds(tuning.escapeMessageTime);

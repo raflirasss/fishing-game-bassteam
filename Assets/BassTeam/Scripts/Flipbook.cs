@@ -15,6 +15,9 @@ namespace BassTeam
         private RawImage image;
         private float elapsed;
 
+        /// <summary>False after the last frame of an animation that does not loop.</summary>
+        public bool IsPlaying => image.enabled;
+
         private int FrameCount => Mathf.Max(1, image.texture.width / frameWidth);
 
         private void Awake()

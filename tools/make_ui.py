@@ -198,6 +198,12 @@ def bar_zone():
     return img
 
 
+def bar_zone_flash():
+    img = canvas(12, 16)
+    rect(img, 0, 0, 12, 16, WHITE)
+    return img
+
+
 def bar_marker():
     img = canvas(7, 32)
     box(img, 0, 0, 7, 32, OUTLINE, cut=1)
@@ -229,6 +235,7 @@ def main():
     save(scroll_handle(), "UI", "scroll_handle.png")
     save(bar_frame(), "UI", "bar_frame.png")
     save(bar_zone(), "UI", "bar_zone.png")
+    save(bar_zone_flash(), "UI", "bar_zone_flash.png")
     save(bar_marker(), "UI", "bar_marker.png")
 
 

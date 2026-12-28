@@ -23,6 +23,9 @@ namespace BassTeam
 
         public bool IsOpen => gameObject.activeSelf;
 
+        /// <summary>False while the settings lie on top of the book.</summary>
+        public bool AcceptsKeys { get; set; } = true;
+
         private void Awake()
         {
             backButton.onClick.AddListener(() => CloseRequested?.Invoke());
@@ -37,7 +40,7 @@ namespace BassTeam
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null)
+            if (keyboard == null || !AcceptsKeys)
             {
                 return;
             }

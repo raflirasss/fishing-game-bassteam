@@ -1,34 +1,17 @@
-using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
 
 namespace BassTeam.Editor
 {
-    /// <summary>Gives every file in Art the pixel art import settings, so final art can just replace the files.</summary>
+    /// <summary>Sets the import options for art and audio, so final files can just replace the placeholders.</summary>
     public sealed class ArtImporter : AssetPostprocessor
     {
         private const string ArtFolder = "Assets/BassTeam/Art/";
         private const string PhotoFolder = ArtFolder + "Photos/";
         private const string VoiceFolder = "Assets/BassTeam/Audio/Voice/";
-
-        /// <summary>9-slice borders: left, bottom, right, top.</summary>
-        private static readonly Dictionary<string, Vector4> Borders = new Dictionary<string, Vector4>
-        {
-            { "panel", new Vector4(8, 8, 8, 8) },
-            { "button_normal", new Vector4(6, 6, 6, 6) },
-            { "button_hover", new Vector4(6, 6, 6, 6) },
-            { "button_pressed", new Vector4(6, 6, 6, 6) },
-            { "slider_track", new Vector4(3, 3, 3, 3) },
-            { "slider_fill", new Vector4(1, 2, 1, 2) },
-            { "scroll_track", new Vector4(2, 2, 2, 2) },
-            { "scroll_handle", new Vector4(2, 4, 2, 2) },
-            { "slot", new Vector4(2, 2, 2, 2) },
-            { "slot_selected", new Vector4(5, 5, 5, 5) },
-            { "paper", new Vector4(8, 8, 8, 8) },
-            { "bar_frame", new Vector4(5, 5, 5, 5) },
-            { "bar_zone", new Vector4(2, 4, 2, 4) },
-        };
+        private const string SoundFolder = "Assets/BassTeam/Audio/Sfx/";
+        private const string MusicFolder = "Assets/BassTeam/Audio/Resources/";
 
         private void OnPreprocessTexture()
         {
@@ -56,13 +39,45 @@ namespace BassTeam.Editor
             settings.mipmapEnabled = false;
             settings.npotScale = TextureImporterNPOTScale.None;
             settings.alphaIsTransparency = true;
-            if (Borders.TryGetValue(Path.GetFileNameWithoutExtension(assetPath), out Vector4 border))
+            Vector4 border = BorderOf(Path.GetFileNameWithoutExtension(assetPath));
+            if (border != Vector4.zero)
             {
                 settings.spriteBorder = border;
             }
 
             importer.SetTextureSettings(settings);
             importer.textureCompression = TextureImporterCompression.Uncompressed;
+        }
+
+        /// <summary>9-slice borders: left, bottom, right, top. Zero for sprites that are not stretched.</summary>
+        private static Vector4 BorderOf(string sprite)
+        {
+            switch (sprite)
+            {
+                case "panel":
+                case "paper":
+                    return new Vector4(8, 8, 8, 8);
+                case "button_normal":
+                case "button_hover":
+                case "button_pressed":
+                    return new Vector4(6, 6, 6, 6);
+                case "slider_track":
+                    return new Vector4(3, 3, 3, 3);
+                case "slider_fill":
+                    return new Vector4(1, 2, 1, 2);
+                case "scroll_track":
+                case "slot":
+                    return new Vector4(2, 2, 2, 2);
+                case "scroll_handle":
+                    return new Vector4(2, 4, 2, 2);
+                case "slot_selected":
+                case "bar_frame":
+                    return new Vector4(5, 5, 5, 5);
+                case "bar_zone":
+                    return new Vector4(2, 4, 2, 4);
+                default:
+                    return Vector4.zero;
+            }
         }
 
         /// <summary>Photos are not pixel art: smooth filter, original proportions, mipmaps for clean shrinking.</summary>
@@ -79,18 +94,22 @@ namespace BassTeam.Editor
 
         private void OnPreprocessAudio()
         {
-            if (!assetPath.StartsWith(VoiceFolder))
+            bool voice = assetPath.StartsWith(VoiceFolder);
+            bool sound = assetPath.StartsWith(SoundFolder);
+            bool music = assetPath.StartsWith(MusicFolder);
+            if (!voice && !sound && !music)
             {
                 return;
             }
 
+            // Short effects stay uncompressed and ready, long recordings are loaded when needed.
             var importer = (AudioImporter)assetImporter;
-            importer.forceToMono = true;
+            importer.forceToMono = voice; // This also evens out the volume, which effects already have.
             AudioImporterSampleSettings settings = importer.defaultSampleSettings;
-            settings.loadType = AudioClipLoadType.DecompressOnLoad;
-            settings.compressionFormat = AudioCompressionFormat.Vorbis;
+            settings.loadType = music ? AudioClipLoadType.Streaming : AudioClipLoadType.DecompressOnLoad;
+            settings.compressionFormat = sound ? AudioCompressionFormat.PCM : AudioCompressionFormat.Vorbis;
             settings.quality = 0.6f;
-            settings.preloadAudioData = false;
+            settings.preloadAudioData = sound;
             importer.defaultSampleSettings = settings;
         }
     }

@@ -47,9 +47,19 @@ public static class BuildMainScene
         GameTuning tuning = LoadOrCreate<GameTuning>(Folder + "Data/GameTuning.asset", null);
         Roster roster = LoadOrCreateRoster();
         BuildScene(scene, tuning, roster);
+        ApplyPlayerSettings();
         AssetDatabase.SaveAssets();
         return "Built " + ScenePath + " with " + roster.people.Length + " people, font line height "
             + font.faceInfo.lineHeight + ", glyphs " + font.characterTable.Count;
+    }
+
+    /// <summary>Company and product name decide the folder where progress is saved.</summary>
+    private static void ApplyPlayerSettings()
+    {
+        PlayerSettings.companyName = "Bass Team";
+        PlayerSettings.productName = "Bass Team";
+        PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
+        PlayerSettings.resizableWindow = true;
     }
 
     private static T LoadOrCreate<T>(string path, Action<T> setup) where T : ScriptableObject
@@ -148,7 +158,12 @@ public static class BuildMainScene
         // World, back to front.
         Picture("Background", root, 0, 0, "bg-bass.png");
         Picture("Bass Shadow", root, 283, 293, "Fishing/shadow.png");
-        Flipbook splash = Sheet("Splash", root, 424, 202, "Fishing/splash.png", 48, 0.09f, false);
+        RectTransform waterEffects = Element("Water Effects", root, 0, 0, PixelRoot.Width, PixelRoot.Height);
+        BuildSparkles(waterEffects);
+        Flipbook ripple = Sheet("Ripple", waterEffects, 412, 226, "Vfx/ripple.png", 72, 0.09f, false);
+        Flipbook splash = Sheet("Splash", waterEffects, 424, 202, "Fishing/splash.png", 48, 0.09f, false);
+        Flipbook smallSplash = Sheet("Small Splash", waterEffects, 428, 214, "Vfx/splash_small.png", 40, 0.09f, false);
+        Flipbook bigSplash = Sheet("Big Splash", waterEffects, 396, 158, "Vfx/splash_big.png", 104, 0.09f, false);
 
         FishingLine line = Element("Fishing Line", root, 0, 0, PixelRoot.Width, PixelRoot.Height)
             .gameObject.AddComponent<FishingLine>();
@@ -157,9 +172,13 @@ public static class BuildMainScene
 
         Image rod = Picture("Rod", root, 337, 183, "Fishing/rod.png");
         Image bobber = Picture("Bobber", root, 442, 226, "Fishing/bobber.png");
+        RectTransform itemEffects = Element("Item Effects", root, 0, 0, PixelRoot.Width, PixelRoot.Height);
+        Flipbook burst = Sheet("Burst", itemEffects, 231, 86, "Vfx/burst.png", 168, 0.09f, false);
+        Flipbook shine = Sheet("Shine", itemEffects, 261, 116, "Vfx/shine.png", 108, 0.1f, true);
         Flipbook bass = Sheet("Bass", root, 270, 200, "Bass/bass_idle_back.png", 100, 0.33f, true);
         Image alert = Picture("Alert", root, 440, 194, "Fishing/alert.png");
         Image item = Picture("Caught Item", root, 283, 138, "Items/Ben_item.png");
+        Confetti confetti = BuildConfetti(root);
 
         // UI.
         TimingBarView bar = BuildBar(root);
@@ -167,25 +186,43 @@ public static class BuildMainScene
         TextPanel hint = BuildTextPanel("First Time Hint", root, 60, 16);
         TextPanel message = BuildTextPanel("Message", root, 60, 32);
         CatchPanel catchPanel = BuildCatchPanel(root);
+        EndingPanel ending = BuildEnding(root);
         Button bookButton = IconButton("Book Button", root, 592, 312, 40, "UI/icon_book.png");
         BookPanel book = BuildBook(root);
         LetterPanel letter = BuildLetter(root);
 
-        // Settings open in stage 3. The gear stays above the panels, as in the storyboard.
-        IconButton("Settings Button", root, 600, 8, 32, "UI/icon_gear.png").interactable = false;
+        // The gear stays above the panels, as in the storyboard.
+        var save = new GameObject("Save System").AddComponent<SaveSystem>();
+        var sounds = new GameObject("Game Audio").AddComponent<GameAudio>();
+        SettingsPanel settings = BuildSettings(root, save, sounds);
+        Button settingsButton = IconButton("Settings Button", root, 600, 8, 32, "UI/icon_gear.png");
+        SetUpAudio(sounds, save, letter.GetComponentInChildren<AudioSource>(true), root);
+
+        var effects = new GameObject("Fishing Effects").AddComponent<FishingEffects>();
+        Set(effects, "splash", splash);
+        Set(effects, "smallSplash", smallSplash);
+        Set(effects, "bigSplash", bigSplash);
+        Set(effects, "ripple", ripple);
+        Set(effects, "burst", burst);
+        Set(effects, "shine", shine);
+        Set(effects, "confetti", confetti);
+        Set(effects, "alert", alert.rectTransform);
 
         var game = new GameObject("Fishing Game").AddComponent<FishingGame>();
         Set(game, "tuning", tuning);
         Set(game, "roster", roster);
+        Set(game, "save", save);
+        Set(game, "effects", effects);
+        Set(game, "sounds", sounds);
+        Set(game, "ending", ending);
         Set(game, "bass", bass);
         Set(game, "idleBack", Texture("Bass/bass_idle_back.png"));
         Set(game, "fishBack", Texture("Bass/bass_fish_back.png"));
         Set(game, "holdFront", Texture("Bass/bass_hold_front.png"));
+        Set(game, "idleFront", Texture("Bass/bass_idle_front.png"));
         Set(game, "rod", rod.gameObject);
         Set(game, "line", line);
         Set(game, "bobber", bobber.rectTransform);
-        Set(game, "splash", splash);
-        Set(game, "alert", alert.rectTransform);
         Set(game, "item", item);
         Set(game, "barView", bar);
         Set(game, "prompt", prompt);
@@ -198,6 +235,15 @@ public static class BuildMainScene
         Set(menus, "book", book);
         Set(menus, "letter", letter);
         Set(menus, "bookButton", bookButton);
+        Set(menus, "save", save);
+        Set(menus, "sounds", sounds);
+        Set(menus, "settings", settings);
+        Set(menus, "settingsButton", settingsButton);
+        Set(menus, "ending", ending);
+        SetArray(menus, "effects", new UnityEngine.Object[]
+        {
+            waterEffects.gameObject, itemEffects.gameObject, confetti.gameObject,
+        });
 
         EditorSceneManager.SaveScene(scene, ScenePath);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -207,11 +253,139 @@ public static class BuildMainScene
     {
         Image frame = Picture("Timing Bar", root, 170, 24, "UI/bar_frame.png", 300, 24);
         Image zone = Picture("Zone", frame.rectTransform, 100, 4, "UI/bar_zone.png", 76, 16);
+        Image flash = Picture("Zone Flash", frame.rectTransform, 100, 4, "UI/bar_zone_flash.png", 76, 16);
         Image marker = Picture("Marker", frame.rectTransform, 1, -4, "UI/bar_marker.png");
         var view = frame.gameObject.AddComponent<TimingBarView>();
         Set(view, "zone", zone.rectTransform);
+        Set(view, "flash", flash.rectTransform);
         Set(view, "marker", marker.rectTransform);
         return view;
+    }
+
+    private static void BuildSparkles(RectTransform parent)
+    {
+        var sparkles = new Flipbook[8];
+        for (int i = 0; i < sparkles.Length; i++)
+        {
+            sparkles[i] = Sheet("Sparkle " + (i + 1), parent, 0, 0, "Vfx/sparkle.png", 11, 0.11f, false);
+        }
+
+        SetArray(parent.gameObject.AddComponent<WaterSparkles>(), "sparkles", sparkles);
+    }
+
+    private static Confetti BuildConfetti(RectTransform root)
+    {
+        var confetti = Element("Confetti", root, 0, 0, PixelRoot.Width, PixelRoot.Height)
+            .gameObject.AddComponent<Confetti>();
+        confetti.raycastTarget = false;
+        var data = new SerializedObject(confetti);
+        SerializedProperty colors = data.FindProperty("colors");
+        string[] palette = { "#9f4641", "#55a84e", "#ededed", "#e8d2ab", "#677a9d", "#b5dc84", "#f3d3b9" };
+        colors.arraySize = palette.Length;
+        for (int i = 0; i < palette.Length; i++)
+        {
+            colors.GetArrayElementAtIndex(i).colorValue = Hex(palette[i]);
+        }
+
+        data.ApplyModifiedPropertiesWithoutUndo();
+        return confetti;
+    }
+
+    private static EndingPanel BuildEnding(RectTransform root)
+    {
+        Image panel = Picture("Ending Panel", root, 120, 28, "UI/panel.png", 400, 128);
+        Label("Title", panel.rectTransform, 0, 10, 400, 40, "You caught them all!", 32);
+        Label("Farewell", panel.rectTransform, 0, 52, 400, 20, "Farewell, Bass. From all of us.", 16);
+        var view = panel.gameObject.AddComponent<EndingPanel>();
+        Set(view, "openBookButton", TextButton("Open Book Button", panel.rectTransform, 72, 86, "Open book"));
+        Set(view, "quitButton", TextButton("Quit Button", panel.rectTransform, 208, 86, "Quit"));
+        return view;
+    }
+
+    private static SettingsPanel BuildSettings(RectTransform root, SaveSystem save, GameAudio sounds)
+    {
+        RectTransform overlay = BuildOverlay("Settings Panel", root, out Button back);
+        RectTransform panel = Picture("Panel", overlay, 160, 34, "UI/panel.png", 320, 256).rectTransform;
+        Label("Title", panel, 0, 8, 320, 40, "Settings", 32);
+        PixelSlider music = BuildSlider("Music Slider", panel, 60, "Music");
+        PixelSlider sound = BuildSlider("Sound Slider", panel, 90, "Sound effects");
+        PixelSlider voice = BuildSlider("Voice Slider", panel, 120, "Voice notes");
+        Button fullscreen = TextButton("Fullscreen Button", panel, 24, 160, "Fullscreen: On", 272);
+        Button reset = TextButton("Reset Button", panel, 24, 200, "Reset progress", 132);
+        Button quit = TextButton("Quit Button", panel, 164, 200, "Quit", 132);
+
+        RectTransform question = Element("Reset Question", overlay, 0, 0, PixelRoot.Width, PixelRoot.Height);
+        question.gameObject.AddComponent<Image>().color = new Color(Ink.r, Ink.g, Ink.b, 0.6f);
+        RectTransform box = Picture("Panel", question, 140, 116, "UI/panel.png", 360, 128).rectTransform;
+        Label("Title", box, 0, 10, 360, 40, "Start over?", 32);
+        Label("Text", box, 0, 52, 360, 20, "Every item goes back into the water.", 16);
+        Button confirm = TextButton("Confirm Button", box, 46, 86, "Yes, start over", 128);
+        Button cancel = TextButton("Cancel Button", box, 186, 86, "Cancel", 128);
+
+        var view = overlay.gameObject.AddComponent<SettingsPanel>();
+        Set(view, "save", save);
+        Set(view, "sounds", sounds);
+        Set(view, "musicSlider", music);
+        Set(view, "soundSlider", sound);
+        Set(view, "voiceSlider", voice);
+        Set(view, "fullscreenButton", fullscreen);
+        Set(view, "fullscreenLabel", fullscreen.GetComponentInChildren<TMP_Text>());
+        Set(view, "resetButton", reset);
+        Set(view, "quitButton", quit);
+        Set(view, "backButton", back);
+        Set(view, "confirmation", question.gameObject);
+        Set(view, "confirmButton", confirm);
+        Set(view, "cancelButton", cancel);
+        return view;
+    }
+
+    private static PixelSlider BuildSlider(string name, RectTransform panel, int y, string text)
+    {
+        Label(name + " Label", panel, 24, y, 110, 20, text, 16).alignment = TextAlignmentOptions.TopLeft;
+
+        // Invisible area that is easy to hit with the mouse.
+        RectTransform area = Element(name, panel, 136, y - 2, 160, 24);
+        area.gameObject.AddComponent<Image>().color = Color.clear;
+        Picture("Track", area, 0, 8, "UI/slider_track.png", 160, 8);
+        Image fill = Picture("Fill", area, 1, 9, "UI/slider_fill.png", 80, 6);
+        Image handle = Picture("Handle", area, 74, 4, "UI/slider_handle.png");
+        var slider = area.gameObject.AddComponent<PixelSlider>();
+        Set(slider, "fill", fill.rectTransform);
+        Set(slider, "handle", handle.rectTransform);
+        return slider;
+    }
+
+    private static void SetUpAudio(GameAudio sounds, SaveSystem save, AudioSource voice, RectTransform buttons)
+    {
+        AudioClip[] clips = Enum.GetNames(typeof(Sound)).Select(name => Clip(ToFileName(name))).ToArray();
+        SetArray(sounds, "sounds", clips);
+        Set(sounds, "save", save);
+        Set(sounds, "music", Speaker(sounds, null));
+        Set(sounds, "water", Speaker(sounds, Clip("water_loop")));
+        Set(sounds, "effects", Speaker(sounds, null));
+        Set(sounds, "voice", voice);
+        Set(sounds, "buttons", buttons);
+    }
+
+    private static AudioSource Speaker(GameAudio owner, AudioClip clip)
+    {
+        var source = owner.gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.loop = true;
+        source.clip = clip;
+        return source;
+    }
+
+    private static AudioClip Clip(string file)
+    {
+        var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(Folder + "Audio/Sfx/" + file + ".wav");
+        return clip != null ? clip : throw new ArgumentException("Missing sound: " + file);
+    }
+
+    /// <summary>BarAppear becomes bar_appear.</summary>
+    private static string ToFileName(string name)
+    {
+        return string.Concat(name.Select((c, i) => i > 0 && char.IsUpper(c) ? "_" + c : c.ToString())).ToLowerInvariant();
     }
 
     private static TextPanel BuildTextPanel(string name, RectTransform root, int top, int size)
@@ -372,10 +546,10 @@ public static class BuildMainScene
         return label;
     }
 
-    private static Button TextButton(string name, RectTransform parent, int x, int y, string text)
+    private static Button TextButton(string name, RectTransform parent, int x, int y, string text, int width = 120)
     {
-        Button button = ButtonBox(name, parent, x, y, 120, 28);
-        Label("Text", (RectTransform)button.transform, 0, 3, 120, 20, text, 16);
+        Button button = ButtonBox(name, parent, x, y, width, 28);
+        Label("Text", (RectTransform)button.transform, 0, 3, width, 20, text, 16);
         return button;
     }
 

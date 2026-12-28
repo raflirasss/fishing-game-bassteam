@@ -8,9 +8,13 @@ namespace BassTeam
     {
         private const float ShakeStep = 0.04f;
         private const int ShakePixels = 2;
+        private const float FlashStep = 0.09f;
+        private const int FlashCount = 3;
 
         [SerializeField] private RectTransform zone;
         [SerializeField] private RectTransform marker;
+        [Tooltip("White copy of the zone, blinks on a hit.")]
+        [SerializeField] private RectTransform flash;
         [Tooltip("Left edge and width of the track inside the frame, in pixels.")]
         [SerializeField] private int trackLeft = 4;
         [SerializeField] private int trackWidth = 292;
@@ -30,11 +34,14 @@ namespace BassTeam
             bar = target;
             gameObject.SetActive(true);
             frame.anchoredPosition = home;
+            flash.gameObject.SetActive(false);
 
             float left = Mathf.Round(bar.ZoneStart * trackWidth);
             float right = Mathf.Round((bar.ZoneStart + bar.ZoneWidth) * trackWidth);
             PixelLayout.Resize(zone, right - left, zone.sizeDelta.y);
             PixelLayout.Place(zone, trackLeft + left, -zone.anchoredPosition.y);
+            flash.anchoredPosition = zone.anchoredPosition;
+            flash.sizeDelta = zone.sizeDelta;
             Refresh();
         }
 
@@ -47,6 +54,20 @@ namespace BassTeam
         public void Hide()
         {
             gameObject.SetActive(false);
+        }
+
+        public void Flash()
+        {
+            StartCoroutine(Blink());
+        }
+
+        private IEnumerator Blink()
+        {
+            for (int i = 0; i < FlashCount * 2; i++)
+            {
+                flash.gameObject.SetActive(i % 2 == 0);
+                yield return new WaitForSeconds(FlashStep);
+            }
         }
 
         public IEnumerator Shake(float seconds)
